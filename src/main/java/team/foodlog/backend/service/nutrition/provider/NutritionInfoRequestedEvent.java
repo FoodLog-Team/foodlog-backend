@@ -1,10 +1,9 @@
 package team.foodlog.backend.service.nutrition.provider;
 
-import java.math.BigDecimal;
-import java.util.Map;
+import java.util.List;
 
 public record NutritionInfoRequestedEvent(
         Long mealEntryId,
         Long userId,
-        Map<String, BigDecimal> mealNameToWeight
+        List<MealEntryItemDto> items
 ) {}

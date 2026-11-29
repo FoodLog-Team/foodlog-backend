@@ -3,10 +3,10 @@ CREATE TABLE meal_entry_items(
     meal_entry_id BIGINT NOT NULL,
     name VARCHAR(255) NOT NULL,
     grams NUMERIC(7, 2) NOT NULL,
-    kcal_per_100g NUMERIC(5, 2),
-    carbs_per_100g NUMERIC(5, 2),
-    protein_per_100g NUMERIC(5, 2),
-    fat_per_100g NUMERIC(5, 2),
+    kcal_per_100g NUMERIC(6, 2),
+    carbs_per_100g NUMERIC(6, 2),
+    protein_per_100g NUMERIC(6, 2),
+    fat_per_100g NUMERIC(6, 2),
     status VARCHAR(32) NOT NULL,
 
     CONSTRAINT fk_meal_entry_items_meal_entry_id

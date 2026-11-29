@@ -7,6 +7,7 @@ import java.util.concurrent.ExecutionException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import team.foodlog.backend.dto.meal.PersistMealEntryItemCommand;
 import team.foodlog.backend.exception.NutritionInfoNotFoundException;
 import team.foodlog.backend.model.enums.MealEntryProcessingError;
 import team.foodlog.backend.service.meal.MealEntryItemService;
@@ -24,13 +25,12 @@ public class NutritionInfoRequestedEventProcessor {
     private final MealEntryService mealEntryService;
 
     public void process(NutritionInfoRequestedEvent event) {
-        List<CompletableFuture<Void>> futures =
-                event.mealNameToWeight().entrySet().stream()
-                        .map(entry -> providerChain.provide(entry.getKey())
+        List<CompletableFuture<Void>> futures = event.items().stream()
+                        .map(item -> providerChain.provide(item.name())
                                 .exceptionally(exception -> {
                                     log.error(
                                             "Provider failed for food '{}'",
-                                            entry.getKey(),
+                                            item.name(),
                                             exception
                                     );
                                     Throwable cause = unwrapException(exception);
@@ -42,23 +42,11 @@ public class NutritionInfoRequestedEventProcessor {
                                     throw new CompletionException(cause);
                                 })
                                 .thenAccept(nutritionInfo -> {
-                                    if (nutritionInfo == null) {
-                                        mealEntryItemService.createFailed(
-                                                event.userId(),
-                                                entry.getKey(),
-                                                entry.getValue(),
-                                                event.mealEntryId()
-                                        );
-                                        return;
-                                    }
-
-                                    mealEntryItemService.create(
-                                            event.userId(),
-                                            nutritionInfo,
-                                            entry.getKey(),
-                                            entry.getValue(),
-                                            event.mealEntryId()
-                                    );
+                                    mealEntryItemService.persist(new PersistMealEntryItemCommand(
+                                            event.userId(), event.mealEntryId(),
+                                            item.id(), item.name(), item.weight(),
+                                            nutritionInfo
+                                    ));
                                 })
                         ).toList();
 

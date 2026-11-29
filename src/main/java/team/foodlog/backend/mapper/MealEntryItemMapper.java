@@ -1,5 +1,6 @@
 package team.foodlog.backend.mapper;
 
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
 import team.foodlog.backend.model.MealEntryItem;
@@ -11,8 +12,11 @@ import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
 public class MealEntryItemMapper {
 
     public MealEntryItemResponseDto toResponse(MealEntryItem item) {
-        if (item.getStatus() == MealItemFetchingStatus.FAILED) {
+        Objects.requireNonNull(item);
+
+        if (isNutritionUnavailable(item)) {
             return new MealEntryItemResponseDto(
+                    item.getId(),
                     item.getName(),
                     item.getGrams(),
                     null,
@@ -29,11 +33,18 @@ public class MealEntryItemMapper {
         );
 
         return new MealEntryItemResponseDto(
-                item.getName(), item.getGrams(),
+                item.getId(), item.getName(), item.getGrams(),
                 NutritionCalculator.calculateTotal(item.getGrams(), per100g),
-                per100g,
-                item.getStatus()
+                per100g, item.getStatus()
         );
+    }
+
+    private boolean isNutritionUnavailable(MealEntryItem item) {
+        return item.getStatus() == MealItemFetchingStatus.FAILED
+                || item.getKcalPer100g() == null
+                || item.getCarbsPer100g() == null
+                || item.getProteinPer100g() == null
+                || item.getFatPer100g() == null;
     }
 
 }

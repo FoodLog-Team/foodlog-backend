@@ -1,16 +1,20 @@
 package team.foodlog.backend.service.meal;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import team.foodlog.backend.dto.meal.CreateMealEntryItemRequestDto;
+import team.foodlog.backend.dto.meal.MealEntryItemNutritionInfoRequestedResponseDto;
+import team.foodlog.backend.dto.meal.PersistMealEntryItemCommand;
+import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.model.MealEntryItem;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.repository.MealEntryItemRepository;
-import team.foodlog.backend.repository.MealEntryRepository;
 import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
 import team.foodlog.backend.service.nutrition.provider.NutritionInfoRequestedEventPublisher;
@@ -21,79 +25,99 @@ public class MealEntryItemService {
 
     private final MealEntryItemRepository mealEntryItemRepository;
 
-    private final MealEntryRepository mealEntryRepository;
-
     private final MealEntryService mealEntryService;
 
     private final NutritionInfoRequestedEventPublisher eventPublisher;
 
     private final AuthenticatedUserIdSupplier userIdSupplier;
 
-    @Transactional
-    public void create(
-            Long userId,
-            NutritionInfo nutritionInfo,
-            String name,
-            BigDecimal weight,
-            Long mealEntryId
-    ) {
-        createMealEntryItem(
-                userId, nutritionInfo, name, weight,
-                mealEntryId, MealItemFetchingStatus.COMPLETED
-        );
-    }
+    private final Clock clock;
 
     @Transactional
-    public void create(Long mealEntryId, CreateMealEntryItemRequestDto requestDto) {
-        Long userId = userIdSupplier.get();
-        mealEntryService.markProcessing(mealEntryId, userId);
+    public void persist(PersistMealEntryItemCommand command) {
+        Objects.requireNonNull(command);
 
-        eventPublisher.publish(
-                requestDto.name(), requestDto.weight(),
-                userId, mealEntryId
-        );
-    }
+        Long userId = Objects.requireNonNull(command.userId());
+        Long mealEntryId = Objects.requireNonNull(command.mealEntryId());
+        Long mealEntryItemId = Objects.requireNonNull(command.mealEntryItemId());
+        String name = Objects.requireNonNull(command.name());
+        BigDecimal weight = Objects.requireNonNull(command.weight());
 
-    @Transactional
-    public void createFailed(
-            Long userId,
-            String name,
-            BigDecimal weight,
-            Long mealEntryId
-    ) {
-        createMealEntryItem(
-                userId, null, name, weight,
-                mealEntryId, MealItemFetchingStatus.FAILED);
-    }
+        MealEntryItem mealEntryItem = findMealEntryItem(mealEntryId, mealEntryItemId, userId);
 
-    private void createMealEntryItem(
-            Long userId,
-            NutritionInfo nutritionInfo,
-            String name,
-            BigDecimal weight,
-            Long mealEntryId,
-            MealItemFetchingStatus status
-    ) {
-        if (!mealEntryRepository.existsByIdAndUserId(mealEntryId, userId)) {
-            throw new EntityNotFoundException("Meal entry was not found");
-        }
-
-        MealEntryItem mealEntryItem = new MealEntryItem(mealEntryId)
+        mealEntryItem
                 .setName(name)
-                .setGrams(weight)
-                .setStatus(status);
+                .setGrams(weight);
 
-        if (status == MealItemFetchingStatus.COMPLETED) {
-            Objects.requireNonNull(nutritionInfo);
+        if (command.nutritionInfo() != null) {
+            NutritionInfo nutritionInfo = command.nutritionInfo();
 
             mealEntryItem
                     .setKcalPer100g(nutritionInfo.kcal())
                     .setCarbsPer100g(nutritionInfo.carbs())
                     .setProteinPer100g(nutritionInfo.protein())
-                    .setFatPer100g(nutritionInfo.fat());
+                    .setFatPer100g(nutritionInfo.fat())
+                    .setStatus(MealItemFetchingStatus.COMPLETED);
+        } else {
+            mealEntryItem.setStatus(MealItemFetchingStatus.FAILED);
         }
-
-        mealEntryItemRepository.save(mealEntryItem);
     }
 
+    @Transactional
+    public MealEntryItemNutritionInfoRequestedResponseDto create(
+            Long mealEntryId, CreateMealEntryItemRequestDto requestDto
+    ) {
+        Long userId = userIdSupplier.get();
+        mealEntryService.markProcessing(mealEntryId, userId);
+
+        MealEntryItem mealEntryItem = new MealEntryItem(mealEntryId)
+                    .setName(requestDto.name())
+                    .setGrams(requestDto.weight());
+
+        mealEntryItemRepository.save(mealEntryItem);
+
+        eventPublisher.publish(
+                requestDto.name(), requestDto.weight(),
+                userId, mealEntryId, mealEntryItem.getId()
+        );
+
+        return new MealEntryItemNutritionInfoRequestedResponseDto(
+                mealEntryItem.getId(),
+                MealItemFetchingStatus.PENDING,
+                Instant.now(clock)
+        );
+    }
+
+    @Transactional
+    public MealEntryItemNutritionInfoRequestedResponseDto updateName(
+            Long mealEntryId, Long mealEntryItemId,
+            UpdateMealEntryItemNameRequestDto requestDto
+    ) {
+        Long userId = userIdSupplier.get();
+
+        MealEntryItem mealEntryItem = findMealEntryItem(mealEntryId, mealEntryItemId, userId);
+
+        if (mealEntryItem.getName().equalsIgnoreCase(requestDto.name().strip())) {
+            return null;
+        }
+
+        mealEntryService.markProcessing(mealEntryId, userId);
+
+        eventPublisher.publish(
+                requestDto.name(), mealEntryItem.getGrams(),
+                userId, mealEntryId, mealEntryItemId
+        );
+
+        return new MealEntryItemNutritionInfoRequestedResponseDto(
+                mealEntryItemId, MealItemFetchingStatus.PENDING, Instant.now(clock)
+        );
+    }
+
+    private MealEntryItem findMealEntryItem(Long mealEntryId, Long mealEntryItemId, Long userId) {
+        return mealEntryItemRepository
+                .findForUser(mealEntryItemId, mealEntryId, userId)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Meal entry item was not found")
+                );
+    }
 }
