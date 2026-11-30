@@ -9,9 +9,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import team.foodlog.backend.dto.meal.CreateMealEntryItemRequestDto;
 import team.foodlog.backend.dto.meal.MealEntryItemNutritionInfoRequestedResponseDto;
+import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
 import team.foodlog.backend.dto.meal.PersistMealEntryItemCommand;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
+import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
+import team.foodlog.backend.mapper.MealEntryItemMapper;
 import team.foodlog.backend.model.MealEntryItem;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.repository.MealEntryItemRepository;
@@ -26,6 +29,8 @@ public class MealEntryItemService {
     private final MealEntryItemRepository mealEntryItemRepository;
 
     private final MealEntryService mealEntryService;
+
+    private final MealEntryItemMapper mealEntryItemMapper;
 
     private final NutritionInfoRequestedEventPublisher eventPublisher;
 
@@ -111,6 +116,20 @@ public class MealEntryItemService {
         return new MealEntryItemNutritionInfoRequestedResponseDto(
                 mealEntryItemId, MealItemFetchingStatus.PENDING, Instant.now(clock)
         );
+    }
+
+    @Transactional
+    public MealEntryItemResponseDto updateWeight(
+            Long mealEntryId, Long mealEntryItemId,
+            UpdateMealEntryItemWeightRequestDto requestDto
+    ) {
+        MealEntryItem mealEntryItem = findMealEntryItem(
+                mealEntryId, mealEntryItemId, userIdSupplier.get()
+        );
+
+        mealEntryItem.setGrams(requestDto.weight());
+
+        return mealEntryItemMapper.toResponse(mealEntryItem);
     }
 
     private MealEntryItem findMealEntryItem(Long mealEntryId, Long mealEntryItemId, Long userId) {

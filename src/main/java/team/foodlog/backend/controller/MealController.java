@@ -26,8 +26,10 @@ import org.springframework.web.multipart.MultipartFile;
 import team.foodlog.backend.dto.meal.CreateMealEntryItemRequestDto;
 import team.foodlog.backend.dto.meal.MealEntryCreatedResponseDto;
 import team.foodlog.backend.dto.meal.MealEntryItemNutritionInfoRequestedResponseDto;
+import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
 import team.foodlog.backend.dto.meal.MealEntryResponseDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
+import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.model.enums.PlateSize;
 import team.foodlog.backend.service.meal.MealEntryItemService;
 import team.foodlog.backend.service.meal.MealEntryService;
@@ -202,6 +204,15 @@ public class MealController {
         }
 
         return ResponseEntity.accepted().body(response);
+    }
+
+    @PutMapping("/{mealEntryId}/products/{productId}/weight")
+    public MealEntryItemResponseDto updateProductWeight(
+            @PathVariable Long mealEntryId,
+            @PathVariable Long productId,
+            @Valid @RequestBody UpdateMealEntryItemWeightRequestDto requestDto
+    ) {
+        return mealEntryItemService.updateWeight(mealEntryId, productId, requestDto);
     }
 
 }
