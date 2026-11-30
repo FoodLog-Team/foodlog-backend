@@ -12,6 +12,7 @@ import team.foodlog.backend.dto.meal.MealEntryItemNutritionInfoRequestedResponse
 import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
 import team.foodlog.backend.dto.meal.PersistMealEntryItemCommand;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
+import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.mapper.MealEntryItemMapper;
@@ -128,6 +129,20 @@ public class MealEntryItemService {
         );
 
         mealEntryItem.setGrams(requestDto.weight());
+
+        return mealEntryItemMapper.toResponse(mealEntryItem);
+    }
+
+    @Transactional
+    public MealEntryItemResponseDto updateNutrition(
+            Long mealEntryId, Long mealEntryItemId,
+            UpdateMealEntryItemNutritionRequestDto requestDto
+    ) {
+        MealEntryItem mealEntryItem = findMealEntryItem(
+                mealEntryId, mealEntryItemId, userIdSupplier.get()
+        );
+
+        mealEntryItemMapper.updateNutrition(requestDto, mealEntryItem);
 
         return mealEntryItemMapper.toResponse(mealEntryItem);
     }

@@ -3,6 +3,7 @@ package team.foodlog.backend.mapper;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
 import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
+import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
 import team.foodlog.backend.model.MealEntryItem;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.service.nutrition.NutritionCalculator;
@@ -45,6 +46,28 @@ public class MealEntryItemMapper {
                 || item.getCarbsPer100g() == null
                 || item.getProteinPer100g() == null
                 || item.getFatPer100g() == null;
+    }
+
+    public void updateNutrition(
+            UpdateMealEntryItemNutritionRequestDto requestDto,
+            MealEntryItem mealEntryItem
+    ) {
+        if (requestDto.kcalPer100g() != null) {
+            mealEntryItem.setKcalPer100g(requestDto.kcalPer100g());
+        }
+
+        if (requestDto.carbsPer100g() != null) {
+            mealEntryItem.setCarbsPer100g(requestDto.carbsPer100g());
+        }
+
+        if (requestDto.proteinPer100g() != null) {
+            mealEntryItem.setProteinPer100g(requestDto.proteinPer100g());
+        }
+
+        if (requestDto.fatPer100g() != null) {
+            mealEntryItem.setFatPer100g(requestDto.fatPer100g());
+        }
+
     }
 
 }

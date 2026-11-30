@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -29,6 +30,7 @@ import team.foodlog.backend.dto.meal.MealEntryItemNutritionInfoRequestedResponse
 import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
 import team.foodlog.backend.dto.meal.MealEntryResponseDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
+import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.model.enums.PlateSize;
 import team.foodlog.backend.service.meal.MealEntryItemService;
@@ -213,6 +215,15 @@ public class MealController {
             @Valid @RequestBody UpdateMealEntryItemWeightRequestDto requestDto
     ) {
         return mealEntryItemService.updateWeight(mealEntryId, productId, requestDto);
+    }
+
+    @PatchMapping("/{mealEntryId}/products/{productId}/nutrition")
+    public MealEntryItemResponseDto updateProductNutrition(
+            @PathVariable Long mealEntryId,
+            @PathVariable Long productId,
+            @Valid @RequestBody UpdateMealEntryItemNutritionRequestDto requestDto
+    ) {
+        return mealEntryItemService.updateNutrition(mealEntryId, productId, requestDto);
     }
 
 }
