@@ -15,6 +15,7 @@ import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
+import team.foodlog.backend.exception.MealEntryItemNotReadyException;
 import team.foodlog.backend.mapper.MealEntryItemMapper;
 import team.foodlog.backend.model.MealEntryItem;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
@@ -145,6 +146,19 @@ public class MealEntryItemService {
         mealEntryItemMapper.updateNutrition(requestDto, mealEntryItem);
 
         return mealEntryItemMapper.toResponse(mealEntryItem);
+    }
+
+    @Transactional
+    public void deleteById(Long mealEntryId, Long mealEntryItemId) {
+        MealEntryItem mealEntryItem =
+                findMealEntryItem(mealEntryId, mealEntryItemId, userIdSupplier.get());
+
+        if (mealEntryItem.getStatus() == MealItemFetchingStatus.PENDING) {
+            throw new MealEntryItemNotReadyException("Meal entry item is still pending");
+        }
+
+        mealEntryItemRepository.delete(mealEntryItem);
+
     }
 
     private MealEntryItem findMealEntryItem(Long mealEntryId, Long mealEntryItemId, Long userId) {

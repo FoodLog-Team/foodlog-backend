@@ -360,4 +360,13 @@ public class MealController {
         return mealEntryItemService.updateNutrition(mealEntryId, productId, requestDto);
     }
 
+    @DeleteMapping("/{mealEntryId}/products/{productId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProduct(
+            @PathVariable Long mealEntryId,
+            @PathVariable Long productId
+    ) {
+        mealEntryItemService.deleteById(mealEntryId, productId);
+    }
+
 }
