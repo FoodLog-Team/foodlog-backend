@@ -192,9 +192,60 @@ public class MealController {
         return mealEntryItemService.create(mealEntryId, requestDto);
     }
 
+    @Operation(
+            summary = "Update food item name",
+            description = """
+                    Replaces the food item's name and starts a new asynchronous nutrition lookup
+                    for the updated name. The existing item ID and weight are retained.
+
+                    If the submitted name is equal to the current name (case-insensitive after
+                    trimming), no update or new lookup is performed and the endpoint returns
+                    204 No Content.
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "202",
+                    description = """
+                            Name update accepted. Nutrition lookup has been queued.
+                            The response contains the item ID, PENDING status, and request time.
+                            """,
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation =
+                                            MealEntryItemNutritionInfoRequestedResponseDto.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "204",
+                    description = """
+                            The submitted name matches the current name. Nothing was changed
+                            and no nutrition lookup was started.
+                            """
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request body. Name must not be blank."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Meal entry item was not found for the authenticated user."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while accepting the name update."
+            )
+    })
     @PutMapping("/{mealEntryId}/products/{productId}/name")
     public ResponseEntity<MealEntryItemNutritionInfoRequestedResponseDto> updateProductName(
+            @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
+            @Parameter(description = "ID of the food item.", example = "15", required = true)
             @PathVariable Long productId,
             @Valid @RequestBody UpdateMealEntryItemNameRequestDto requestDto
     ) {
@@ -208,18 +259,94 @@ public class MealController {
         return ResponseEntity.accepted().body(response);
     }
 
+    @Operation(
+            summary = "Update food item weight",
+            description = """
+                    Replaces the food item's weight in grams. Nutrition values per 100 grams
+                    remain unchanged; total calories and macronutrients are recalculated using
+                    the updated weight. The updated food item is returned.
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Food item weight updated successfully.",
+                    content = @Content(
+                            schema = @Schema(implementation = MealEntryItemResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request body. Weight must be greater than zero."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Meal entry item was not found for the authenticated user."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while updating the food item weight."
+            )
+    })
     @PutMapping("/{mealEntryId}/products/{productId}/weight")
     public MealEntryItemResponseDto updateProductWeight(
+            @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
+            @Parameter(description = "ID of the food item.", example = "15", required = true)
             @PathVariable Long productId,
             @Valid @RequestBody UpdateMealEntryItemWeightRequestDto requestDto
     ) {
         return mealEntryItemService.updateWeight(mealEntryId, productId, requestDto);
     }
 
+    @Operation(
+            summary = "Partially update food item nutrition",
+            description = """
+                    Updates one or more nutrition values per 100 grams. Only non-null fields
+                    included in the request are changed; omitted or null fields retain their
+                    current values. At least one nutrition field must be provided.
+
+                    The updated food item is returned with its total nutrition values recalculated
+                    using its current weight.
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Food item nutrition information updated successfully.",
+                    content = @Content(
+                            schema = @Schema(implementation = MealEntryItemResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = """
+                            Invalid request body. At least one nutrition field must be provided.
+                            Provided values must be zero or greater.
+                            """
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Meal entry item was not found for the authenticated user."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while updating food item nutrition."
+            )
+    })
     @PatchMapping("/{mealEntryId}/products/{productId}/nutrition")
     public MealEntryItemResponseDto updateProductNutrition(
+            @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
+            @Parameter(description = "ID of the food item.", example = "15", required = true)
             @PathVariable Long productId,
             @Valid @RequestBody UpdateMealEntryItemNutritionRequestDto requestDto
     ) {
