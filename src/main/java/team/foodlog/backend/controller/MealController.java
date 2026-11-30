@@ -40,7 +40,7 @@ import team.foodlog.backend.service.meal.MealEntryService;
 @Tag(
         name = "Meals",
         description = """
-                Endpoints for creating meal entries and managing their food items.
+                Endpoints for creating meal entries and managing their products.
                 All endpoints require a valid Bearer access token.
                 """
 )
@@ -119,7 +119,7 @@ public class MealController {
             summary = "Get meal entry",
             description = """
                     Returns the current state of a meal entry owned by the authenticated user,
-                    including its processing status, food items, total weight, and nutrition
+                    including its processing status, products, total weight, and nutrition
                     values. The result may be incomplete while processing is active.
                     """
     )
@@ -152,24 +152,52 @@ public class MealController {
         return mealEntryService.getById(mealEntryId);
     }
 
+    @Operation(
+            summary = "Delete meal entry",
+            description = """
+                Permanently deletes a meal entry owned by the authenticated user,
+                including its associated products and photos.
+                """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Meal entry deleted successfully. No response body is returned."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Meal entry was not found for the authenticated user."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while deleting the meal entry."
+            )
+    })
     @DeleteMapping("/{mealEntryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteEntry(@PathVariable Long mealEntryId) {
+    public void deleteEntry(
+            @Parameter(description = "ID of the meal entry.", example = "1", required = true)
+            @PathVariable Long mealEntryId
+    ) {
         mealEntryService.deleteById(mealEntryId);
     }
 
     @Operation(
-            summary = "Add food item manually",
+            summary = "Add product manually",
             description = """
-                    Adds a food item to an existing meal entry. Nutrition information is looked
-                    up asynchronously using the provided food name. The endpoint returns
+                    Adds a product to an existing meal entry. Nutrition information is looked
+                    up asynchronously using the provided product name. The endpoint returns
                     immediately; poll GET /meals/{mealEntryId} for the item status.
                     """
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "202",
-                    description = "Food item creation accepted. No response body is returned."
+                    description = "Product creation accepted. No response body is returned."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -187,7 +215,7 @@ public class MealController {
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Unexpected error while accepting the food item."
+                    description = "Unexpected error while accepting the product."
             )
     })
     @PostMapping("/{mealEntryId}/products")
@@ -200,9 +228,9 @@ public class MealController {
     }
 
     @Operation(
-            summary = "Update food item name",
+            summary = "Update product name",
             description = """
-                    Replaces the food item's name and starts a new asynchronous nutrition lookup
+                    Replaces the product's name and starts a new asynchronous nutrition lookup
                     for the updated name. The existing item ID and weight are retained.
 
                     If the submitted name is equal to the current name (case-insensitive after
@@ -252,7 +280,7 @@ public class MealController {
     public ResponseEntity<MealEntryItemNutritionInfoRequestedResponseDto> updateProductName(
             @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
-            @Parameter(description = "ID of the food item.", example = "15", required = true)
+            @Parameter(description = "ID of the product.", example = "15", required = true)
             @PathVariable Long productId,
             @Valid @RequestBody UpdateMealEntryItemNameRequestDto requestDto
     ) {
@@ -267,17 +295,17 @@ public class MealController {
     }
 
     @Operation(
-            summary = "Update food item weight",
+            summary = "Update product weight",
             description = """
-                    Replaces the food item's weight in grams. Nutrition values per 100 grams
+                    Replaces the product's weight in grams. Nutrition values per 100 grams
                     remain unchanged; total calories and macronutrients are recalculated using
-                    the updated weight. The updated food item is returned.
+                    the updated weight. The updated product is returned.
                     """
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Food item weight updated successfully.",
+                    description = "Product weight updated successfully.",
                     content = @Content(
                             schema = @Schema(implementation = MealEntryItemResponseDto.class)
                     )
@@ -296,14 +324,14 @@ public class MealController {
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Unexpected error while updating the food item weight."
+                    description = "Unexpected error while updating the product weight."
             )
     })
     @PutMapping("/{mealEntryId}/products/{productId}/weight")
     public MealEntryItemResponseDto updateProductWeight(
             @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
-            @Parameter(description = "ID of the food item.", example = "15", required = true)
+            @Parameter(description = "ID of the product.", example = "15", required = true)
             @PathVariable Long productId,
             @Valid @RequestBody UpdateMealEntryItemWeightRequestDto requestDto
     ) {
@@ -311,20 +339,20 @@ public class MealController {
     }
 
     @Operation(
-            summary = "Partially update food item nutrition",
+            summary = "Partially update product nutrition",
             description = """
                     Updates one or more nutrition values per 100 grams. Only non-null fields
                     included in the request are changed; omitted or null fields retain their
                     current values. At least one nutrition field must be provided.
 
-                    The updated food item is returned with its total nutrition values recalculated
+                    The updated product is returned with its total nutrition values recalculated
                     using its current weight.
                     """
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Food item nutrition information updated successfully.",
+                    description = "Product nutrition information updated successfully.",
                     content = @Content(
                             schema = @Schema(implementation = MealEntryItemResponseDto.class)
                     )
@@ -346,24 +374,59 @@ public class MealController {
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Unexpected error while updating food item nutrition."
+                    description = "Unexpected error while updating product nutrition."
             )
     })
     @PatchMapping("/{mealEntryId}/products/{productId}/nutrition")
     public MealEntryItemResponseDto updateProductNutrition(
             @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
-            @Parameter(description = "ID of the food item.", example = "15", required = true)
+            @Parameter(description = "ID of the product.", example = "15", required = true)
             @PathVariable Long productId,
             @Valid @RequestBody UpdateMealEntryItemNutritionRequestDto requestDto
     ) {
         return mealEntryItemService.updateNutrition(mealEntryId, productId, requestDto);
     }
 
+    @Operation(
+            summary = "Delete product",
+            description = """
+                Deletes a product from the specified meal entry.
+                Products with PENDING status cannot be deleted while their nutrition
+                lookup is in progress. Items with COMPLETED or FAILED status can be deleted.
+                """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Product deleted successfully. No response body is returned."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = """
+                        Product was not found in the specified meal entry
+                        for the authenticated user.
+                        """
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Product cannot be deleted while its nutrition lookup is pending."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while deleting the product."
+            )
+    })
     @DeleteMapping("/{mealEntryId}/products/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduct(
+            @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
+            @Parameter(description = "ID of the product.", example = "15", required = true)
             @PathVariable Long productId
     ) {
         mealEntryItemService.deleteById(mealEntryId, productId);
