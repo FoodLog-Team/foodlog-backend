@@ -136,6 +136,15 @@ public class MealEntryService {
                 .setProcessingError(error);
     }
 
+    @Transactional
+    public void deleteById(Long mealEntryId) {
+        if (!mealEntryRepository.existsByIdAndUserId(mealEntryId, userIdSupplier.get())) {
+            throw new EntityNotFoundException("Meal entry was not found");
+        }
+
+        mealEntryRepository.deleteById(mealEntryId);
+    }
+
     private MealEntry findMealEntry(Long id, Long userId) {
         return mealEntryRepository.findByIdAndUserId(id, userId).orElseThrow(
                 () -> new EntityNotFoundException("Meal entry was not found")

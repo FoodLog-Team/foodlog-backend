@@ -28,6 +28,7 @@ import team.foodlog.backend.exception.EmailAlreadyRegisteredException;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.exception.InvalidMealItemNameException;
 import team.foodlog.backend.exception.InvalidPhotoException;
+import team.foodlog.backend.exception.MealEntryItemNotReadyException;
 import team.foodlog.backend.exception.PhotoNotFoundException;
 import team.foodlog.backend.exception.PhotoStorageException;
 import team.foodlog.backend.exception.RefreshTokenExpiredException;
@@ -161,6 +162,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             UserNutritionProfileAlreadyCreatedException e, HttpServletRequest request
     ) {
         String message = "User nutrition profile is already created";
+
+        logWarn(message, request, e);
+        return buildResponse(HttpStatus.CONFLICT, message);
+    }
+
+    @ExceptionHandler(MealEntryItemNotReadyException.class)
+    public ResponseEntity<ErrorResponse> handleMealEntryItemNotReady(
+            MealEntryItemNotReadyException e, HttpServletRequest request
+    ) {
+        String message = "Meal entry item is still pending";
 
         logWarn(message, request, e);
         return buildResponse(HttpStatus.CONFLICT, message);

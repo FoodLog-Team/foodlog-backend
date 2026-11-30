@@ -25,6 +25,6 @@ public record MealEntryItemNutritionInfoRequestedResponseDto(
                 description = "Timestamp when the nutrition lookup request was accepted.",
                 example = "2026-11-30T15:30:02Z"
         )
-        Instant createdAt
+        Instant processingStartedAt
 
 ) {}
