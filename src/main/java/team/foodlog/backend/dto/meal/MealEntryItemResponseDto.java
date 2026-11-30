@@ -13,6 +13,9 @@ import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
 )
 public record MealEntryItemResponseDto(
 
+        @Schema(description = "Food id.", example = "1")
+        Long id,
+
         @Schema(description = "Food name.", example = "Chicken, breast, grilled")
         String name,
 
