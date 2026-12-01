@@ -11,11 +11,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
+import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
 import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 import team.foodlog.backend.dto.auth.token.AccessTokenDto;
@@ -339,6 +343,13 @@ public class JwtAuthenticationController implements AuthenticationController<Acc
         authenticationService.logoutAll();
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/email-availability")
+    public EmailAvailabilityResponseDto checkEmailAvailability(
+            @Valid @ModelAttribute EmailAvailabilityRequestDto requestDto
+    ) {
+        return authenticationService.checkEmailAvailability(requestDto);
     }
 
     private void addCookieHeader(HttpServletResponse response, String token) {

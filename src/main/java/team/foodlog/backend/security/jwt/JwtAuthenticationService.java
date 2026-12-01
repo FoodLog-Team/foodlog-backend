@@ -9,6 +9,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
+import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
 import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 import team.foodlog.backend.dto.auth.token.RefreshTokenDto;
@@ -107,6 +109,17 @@ public class JwtAuthenticationService implements AuthenticationService<TokenPair
     @Override
     public void logoutAll() {
         refreshTokenService.revokeAll(userIdSupplier.get());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EmailAvailabilityResponseDto checkEmailAvailability(
+                EmailAvailabilityRequestDto requestDto
+    ) {
+
+        return new EmailAvailabilityResponseDto(
+                !userRepository.existsByEmail(requestDto.email())
+        );
     }
 
     private String normalizeEmail(String email) {
