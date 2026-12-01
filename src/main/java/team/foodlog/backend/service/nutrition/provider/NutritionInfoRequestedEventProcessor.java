@@ -60,20 +60,37 @@ public class NutritionInfoRequestedEventProcessor {
         CompletableFuture.allOf(
                 futures.toArray(CompletableFuture[]::new)
         ).whenComplete((result, exception) -> {
-            if (exception != null || providerFailed.get()) {
-                log.error(
-                        "Nutrition processing failed for meal entry {}",
-                        event.mealEntryId(),
-                        exception
-                );
-                mealEntryService.markFailed(
-                        event.mealEntryId(), event.userId(),
-                        MealEntryProcessingError.NUTRITION_FETCHING_FAILED
-                );
-                return;
-            }
+            log.info("All nutrition futures completed for meal entry {}",
+                    event.mealEntryId());
 
-            mealEntryService.markCompleted(event.mealEntryId(), event.userId());
+            try {
+                if (exception != null || providerFailed.get()) {
+                    log.error("Nutrition processing failed for meal entry {}",
+                            event.mealEntryId(), exception);
+
+                    mealEntryService.markFailed(
+                            event.mealEntryId(),
+                            event.userId(),
+                            MealEntryProcessingError.NUTRITION_FETCHING_FAILED
+                    );
+                    return;
+                }
+
+                log.debug("Updating analysis status for meal entry {}",
+                        event.mealEntryId());
+
+                mealEntryService.updateAnalysisStatus(
+                        event.mealEntryId(),
+                        event.userId()
+                );
+
+                log.debug("Analysis status updated for meal entry {}",
+                        event.mealEntryId());
+
+            } catch (Exception e) {
+                log.error("Failed to finalize meal entry {}",
+                        event.mealEntryId(), e);
+            }
         });
 
     }

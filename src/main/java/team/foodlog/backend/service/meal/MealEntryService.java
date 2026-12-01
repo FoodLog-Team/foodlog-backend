@@ -114,26 +114,52 @@ public class MealEntryService {
 
     @Transactional
     public void updateAiConfidence(Long id, Long userId, AiConfidence aiConfidence) {
-        findMealEntry(id, userId).setAiConfidence(aiConfidence);
+        findMealEntryForUpdate(id, userId).setAiConfidence(aiConfidence);
     }
 
     @Transactional
     public void markProcessing(Long id, Long userId) {
-        findMealEntry(id, userId)
-                .setAnalysisStatus(MealAnalysisStatus.PROCESSING)
-                .setProcessingError(null);
-    }
+        MealEntry mealEntry = findMealEntryForUpdate(id, userId);
+        MealEntryProcessingError processingError = mealEntry.getProcessingError();
 
-    @Transactional
-    public void markCompleted(Long id, Long userId) {
-        findMealEntry(id, userId).setAnalysisStatus(MealAnalysisStatus.COMPLETED);
+        if (processingError != null
+                && processingError != MealEntryProcessingError.NUTRITION_FETCHING_FAILED) {
+            return;
+        }
+
+        mealEntry.setAnalysisStatus(MealAnalysisStatus.PROCESSING);
     }
 
     @Transactional
     public void markFailed(Long id, Long userId, MealEntryProcessingError error) {
-        findMealEntry(id, userId)
+        findMealEntryForUpdate(id, userId)
                 .setAnalysisStatus(MealAnalysisStatus.FAILED)
                 .setProcessingError(error);
+    }
+
+    @Transactional
+    public void updateAnalysisStatus(Long id, Long userId) {
+        MealEntry mealEntry = findMealEntryForUpdate(id, userId);
+        MealEntryProcessingError error = mealEntry.getProcessingError();
+
+        if (error != null && error != MealEntryProcessingError.NUTRITION_FETCHING_FAILED) {
+            return;
+        }
+
+        if (mealEntryItemRepository.existsByMealEntryIdAndStatus(
+                id, MealItemFetchingStatus.PENDING)) {
+            mealEntry.setAnalysisStatus(MealAnalysisStatus.PROCESSING);
+            return;
+        }
+
+        if (error == MealEntryProcessingError.NUTRITION_FETCHING_FAILED
+                && mealEntryItemRepository.existsByMealEntryIdAndStatus(
+                id, MealItemFetchingStatus.FAILED)) {
+            return;
+        }
+
+        mealEntry.setAnalysisStatus(MealAnalysisStatus.COMPLETED);
+        mealEntry.setProcessingError(null);
     }
 
     @Transactional
@@ -145,9 +171,21 @@ public class MealEntryService {
         mealEntryRepository.deleteById(mealEntryId);
     }
 
-    private MealEntry findMealEntry(Long id, Long userId) {
-        return mealEntryRepository.findByIdAndUserId(id, userId).orElseThrow(
+    @Transactional
+    public void lockForUpdate(Long id, Long userId) {
+        findMealEntryForUpdate(id, userId);
+    }
+
+    public MealEntry findMealEntryForUpdate(Long id, Long userId) {
+        return mealEntryRepository.findForUserForUpdate(id, userId).orElseThrow(
                 () -> new EntityNotFoundException("Meal entry was not found")
         );
     }
+
+    private MealEntry findMealEntry(Long id, Long userId) {
+        return mealEntryRepository.findForUser(id, userId).orElseThrow(
+                () -> new EntityNotFoundException("Meal entry was not found")
+        );
+    }
+
 }

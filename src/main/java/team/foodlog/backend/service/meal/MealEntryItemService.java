@@ -16,8 +16,11 @@ import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.exception.MealEntryItemNotReadyException;
+import team.foodlog.backend.exception.MealEntryNotReadyException;
 import team.foodlog.backend.mapper.MealEntryItemMapper;
+import team.foodlog.backend.model.MealEntry;
 import team.foodlog.backend.model.MealEntryItem;
+import team.foodlog.backend.model.enums.MealAnalysisStatus;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.repository.MealEntryItemRepository;
 import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
@@ -50,7 +53,11 @@ public class MealEntryItemService {
         String name = Objects.requireNonNull(command.name());
         BigDecimal weight = Objects.requireNonNull(command.weight());
 
-        MealEntryItem mealEntryItem = findMealEntryItem(mealEntryId, mealEntryItemId, userId);
+        mealEntryService.lockForUpdate(mealEntryId, userId);
+
+        MealEntryItem mealEntryItem = findMealEntryItemForUpdate(
+                mealEntryId, mealEntryItemId, userId
+        );
 
         mealEntryItem
                 .setName(name)
@@ -75,6 +82,15 @@ public class MealEntryItemService {
             Long mealEntryId, CreateMealEntryItemRequestDto requestDto
     ) {
         Long userId = userIdSupplier.get();
+
+        MealEntry mealEntry = mealEntryService.findMealEntryForUpdate(
+                mealEntryId, userId
+        );
+
+        if (mealEntry.getAnalysisStatus() != MealAnalysisStatus.COMPLETED) {
+            throw new MealEntryNotReadyException("Meal entry is not completed yet");
+        }
+
         mealEntryService.markProcessing(mealEntryId, userId);
 
         MealEntryItem mealEntryItem = new MealEntryItem(mealEntryId)
@@ -102,7 +118,11 @@ public class MealEntryItemService {
     ) {
         Long userId = userIdSupplier.get();
 
-        MealEntryItem mealEntryItem = findMealEntryItem(mealEntryId, mealEntryItemId, userId);
+        mealEntryService.lockForUpdate(mealEntryId, userId);
+
+        MealEntryItem mealEntryItem = findMealEntryItemForUpdate(
+                mealEntryId, mealEntryItemId, userId
+        );
 
         if (mealEntryItem.getName().equalsIgnoreCase(requestDto.name().strip())) {
             return null;
@@ -125,7 +145,7 @@ public class MealEntryItemService {
             Long mealEntryId, Long mealEntryItemId,
             UpdateMealEntryItemWeightRequestDto requestDto
     ) {
-        MealEntryItem mealEntryItem = findMealEntryItem(
+        MealEntryItem mealEntryItem = findMealEntryItemForUpdate(
                 mealEntryId, mealEntryItemId, userIdSupplier.get()
         );
 
@@ -139,7 +159,7 @@ public class MealEntryItemService {
             Long mealEntryId, Long mealEntryItemId,
             UpdateMealEntryItemNutritionRequestDto requestDto
     ) {
-        MealEntryItem mealEntryItem = findMealEntryItem(
+        MealEntryItem mealEntryItem = findMealEntryItemForUpdate(
                 mealEntryId, mealEntryItemId, userIdSupplier.get()
         );
 
@@ -150,8 +170,12 @@ public class MealEntryItemService {
 
     @Transactional
     public void deleteById(Long mealEntryId, Long mealEntryItemId) {
+        Long userId = userIdSupplier.get();
+
+        mealEntryService.lockForUpdate(mealEntryId, userId);
+
         MealEntryItem mealEntryItem =
-                findMealEntryItem(mealEntryId, mealEntryItemId, userIdSupplier.get());
+                findMealEntryItemForUpdate(mealEntryId, mealEntryItemId, userId);
 
         if (mealEntryItem.getStatus() == MealItemFetchingStatus.PENDING) {
             throw new MealEntryItemNotReadyException("Meal entry item is still pending");
@@ -159,11 +183,15 @@ public class MealEntryItemService {
 
         mealEntryItemRepository.delete(mealEntryItem);
 
+        mealEntryService.updateAnalysisStatus(mealEntryId, userId);
+
     }
 
-    private MealEntryItem findMealEntryItem(Long mealEntryId, Long mealEntryItemId, Long userId) {
+    private MealEntryItem findMealEntryItemForUpdate(
+            Long mealEntryId, Long mealEntryItemId, Long userId
+    ) {
         return mealEntryItemRepository
-                .findForUser(mealEntryItemId, mealEntryId, userId)
+                .findForUserForUpdate(mealEntryItemId, mealEntryId, userId)
                 .orElseThrow(
                         () -> new EntityNotFoundException("Meal entry item was not found")
                 );
