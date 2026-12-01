@@ -1,5 +1,7 @@
 package team.foodlog.backend.security.common;
 
+import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
+import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
 import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 
@@ -15,4 +17,5 @@ public interface AuthenticationService<T> {
 
     void logoutAll();
 
+    EmailAvailabilityResponseDto checkEmailAvailability(EmailAvailabilityRequestDto requestDto);
 }
