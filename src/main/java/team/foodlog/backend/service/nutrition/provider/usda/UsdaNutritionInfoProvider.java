@@ -1,12 +1,14 @@
 package team.foodlog.backend.service.nutrition.provider.usda;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -58,13 +60,16 @@ public class UsdaNutritionInfoProvider implements NutritionInfoProvider {
             throw new InvalidMealItemNameException("Meal item name is blank or null");
         }
 
-        UsdaFoodSearchResponse response = restClient.get()
+        UsdaFoodSearchResponse response = restClient.post()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH)
-                        .queryParam("query", name)
-                        .queryParam("pageSize", 30)
                         .queryParam("api_key", usdaProperties.apiKey())
                         .build())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "query", name,
+                        "pageSize", 10
+                ))
                 .retrieve()
                 .body(UsdaFoodSearchResponse.class);
 
