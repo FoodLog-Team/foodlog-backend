@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,21 +26,27 @@ public class NutritionInfoRequestedEventProcessor {
     private final MealEntryService mealEntryService;
 
     public void process(NutritionInfoRequestedEvent event) {
+        AtomicBoolean providerFailed = new AtomicBoolean();
+
         List<CompletableFuture<Void>> futures = event.items().stream()
                         .map(item -> providerChain.provide(item.name())
-                                .exceptionally(exception -> {
-                                    log.error(
-                                            "Provider failed for food '{}'",
-                                            item.name(),
-                                            exception
-                                    );
+                                .handle((nutritionInfo, exception) -> {
+                                    if (exception == null) {
+                                        return nutritionInfo;
+                                    }
+
                                     Throwable cause = unwrapException(exception);
 
                                     if (cause instanceof NutritionInfoNotFoundException) {
-                                        return null;
+                                        log.warn("Nutrition info not found for '{}'", item.name());
+                                    } else {
+                                        providerFailed.set(true);
+                                        log.error("Provider failed for food '{}'",
+                                                item.name(), cause);
                                     }
 
-                                    throw new CompletionException(cause);
+                                    return null;
+
                                 })
                                 .thenAccept(nutritionInfo -> {
                                     mealEntryItemService.persist(new PersistMealEntryItemCommand(
@@ -53,7 +60,7 @@ public class NutritionInfoRequestedEventProcessor {
         CompletableFuture.allOf(
                 futures.toArray(CompletableFuture[]::new)
         ).whenComplete((result, exception) -> {
-            if (exception != null) {
+            if (exception != null || providerFailed.get()) {
                 log.error(
                         "Nutrition processing failed for meal entry {}",
                         event.mealEntryId(),
