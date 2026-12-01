@@ -39,9 +39,12 @@ CREATE TABLE meal_entries(
     CONSTRAINT chk_analysis_status_processing_error
         CHECK (
             (analysis_status = 'FAILED' AND processing_error IS NOT NULL)
-                OR
-            (analysis_status != 'FAILED' AND processing_error IS NULL)
-        )
+                OR analysis_status = 'PROCESSING'
+                OR (
+                analysis_status IN ('PENDING', 'COMPLETED')
+                    AND processing_error IS NULL
+                )
+            )
 
 );
 
