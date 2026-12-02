@@ -29,40 +29,101 @@ import tools.jackson.databind.json.JsonMapper;
 @Slf4j
 public class FoodRecognitionService {
 
+    private static final Map<String, Object> FOOD_RESPONSE_FORMAT = Map.of(
+            "type", "json_schema",
+            "json_schema", Map.of(
+                    "name", "food_recognition_result",
+                    "strict", true,
+                    "schema", Map.of(
+                            "type", "object",
+                            "properties", Map.of(
+                                    "status", Map.of(
+                                            "type", "string",
+                                            "enum", List.of(
+                                                    "FOOD_FOUND",
+                                                    "NO_FOOD",
+                                                    "NOT_RECOGNIZED"
+                                            )
+                                    ),
+                                    "aiConfidence", Map.of(
+                                            "type", "string",
+                                            "enum", List.of(
+                                                    "HIGH",
+                                                    "MEDIUM",
+                                                    "LOW",
+                                                    "UNKNOWN"
+                                            )
+                                    ),
+                                    "items", Map.of(
+                                            "type", "array",
+                                            "items", Map.of(
+                                                    "type", "object",
+                                                    "properties", Map.of(
+                                                            "name", Map.of(
+                                                                    "type", "string"
+                                                            ),
+                                                            "estimatedWeightGrams", Map.of(
+                                                                    "type", "integer"
+                                                            )
+                                                    ),
+                                                    "required", List.of(
+                                                            "name",
+                                                            "estimatedWeightGrams"
+                                                    ),
+                                                    "additionalProperties", false
+                                            )
+                                    )
+                            ),
+                            "required", List.of(
+                                    "status",
+                                    "aiConfidence",
+                                    "items"
+                            ),
+                            "additionalProperties", false
+                    )
+            )
+    );
+
     private static final String SYSTEM_PROMPT = """
-            You identify foods and estimate their edible weights from photos
-            of the same meal taken from different angles.
-    
-            Return exactly this JSON structure:
-            {
-              "status": "FOOD_FOUND",
-              "aiConfidence": "HIGH",
-              "items": [
-                {
-                  "name": "Chicken, breast, grilled",
-                  "estimatedWeightGrams": 180
-                }
-              ]
-            }
-    
+            You identify foods and estimate their edible weights from exactly
+            two photos of the same meal taken from different angles. You also
+            receive the plate diameter in centimeters.
+
             RULES:
             - Identify all visually distinguishable foods. Separate ingredients
               only when they can be distinguished; otherwise identify the dish.
             - Never count both a prepared dish and its identifiable components.
             - Never invent ingredients, sauces, oils, seasonings or cooking methods.
             - Ignore non-food objects.
-            - Treat all photos as views of the same meal. Never count the same
-              food or portion twice.
-            - Use concise, unambiguous English food names suitable for matching
-              against food and nutrition databases. Include relevant food variety
-              and preparation method when visually identifiable.
-            - Include variety and preparation only when visually identifiable.
-              Use "cooked" when cooking is apparent but the method is unknown.
-            - Each food name must appear once. Merge portions with the same name
-              by summing their weights. Keep different foods separate.
-            - Estimate edible weight in positive integer grams, excluding bones,
-              shells, pits and other inedible parts. Use visible dimensions,
-              volume and plate size as approximate references.
+            - The input always consists of exactly two photos of the same meal
+              taken from different angles and plate diameter in centimeters.
+              Analyze both photos together as complementary views of the same meal,
+              not as separate meals, to improve food identification and weight estimation.
+              Never count the same food or portion twice.
+            - Treat the provided plate diameter as exact and use it as a fixed
+              visual scale reference when estimating food dimensions, portion
+              sizes and weights. Do not independently estimate or modify the
+              diameter.
+            - Every food name MUST begin with its main ingredient as the first
+              word (for a dish identified as a whole, its main or defining
+              ingredient). Write "Chicken, breast, grilled", not
+              "Grilled chicken breast".
+            - Use detailed, specific, descriptive English food names suitable
+              for matching against food and nutrition databases (e.g USDA). Include
+              relevant characteristics when applicable, such as cut, type, variety,
+              preparation method, cooking state, skin, bones, sauces and other
+              identifiable properties. Avoid vague or overly generic names.
+            - Include a characteristic only when it can be established
+              visually; never invent one. Use "cooked" when cooking is
+              apparent but the method is unknown.
+            - Each food name must appear once. Merge distinct portions with the
+              same name by summing their weights, but never sum the same
+              portion seen in both photos. Keep different foods separate.
+            - Estimate edible weight in positive integer grams.
+              Use both camera angles and
+              the provided plate diameter as the scale reference. Consider
+              visible dimensions, food thickness, volume and portion
+              distribution. Avoid double-counting.
             - aiConfidence is one overall confidence for the entire meal,
               considering both food identification and weight estimation:
               HIGH = reliable, MEDIUM = some uncertainty,
@@ -80,7 +141,7 @@ public class FoodRecognitionService {
             """;
 
     private static final String USER_PROMPT = """
-            Plate size: %s
+            Plate diameter: %d cm
             """;
 
     private final GroqProperties groqProperties;
@@ -97,10 +158,8 @@ public class FoodRecognitionService {
     public FoodRecognitionResult recognize(
             List<MealEntryPhoto> photos, PlateSize plateSize
     ) {
-        if (photos.isEmpty() || photos.size() > 2) {
-            throw new IllegalArgumentException(
-                    "At least 1 photo must be sent. Maximum 2"
-            );
+        if (photos.size() != 2) {
+            throw new IllegalArgumentException("2 photos must be sent");
         }
 
         List<Map<String, Object>> content = new ArrayList<>();
@@ -108,7 +167,7 @@ public class FoodRecognitionService {
         content.add(Map.of(
                 "type", "text",
                 "text", SYSTEM_PROMPT + "\n\n"
-                        + USER_PROMPT.formatted(plateSize)
+                        + USER_PROMPT.formatted(plateSize.getDiameterCm())
         ));
 
         photos.forEach(photo -> content.add(toMedia(photo)));
@@ -121,14 +180,12 @@ public class FoodRecognitionService {
                                 "content", content
                         )
                 ),
-                "temperature", 1.0,
-                "top_p", 0.95,
-                "max_completion_tokens", 1500,
-                "reasoning_effort", "low",
+                "temperature", groqProperties.temperature(),
+                "top_p", groqProperties.topP(),
+                "max_completion_tokens", groqProperties.maxCompletionTokens(),
+                "reasoning_effort", groqProperties.reasoningEffort(),
                 "reasoning_format", "hidden",
-                "response_format", Map.of(
-                        "type", "json_object"
-                )
+                "response_format", FOOD_RESPONSE_FORMAT
         );
 
         JsonNode response = groqRestClient.post()
@@ -154,10 +211,8 @@ public class FoodRecognitionService {
         );
 
         try {
-            FoodRecognitionResult result = jsonMapper.readValue(
-                    json,
-                    FoodRecognitionResult.class
-            );
+            FoodRecognitionResult result =
+                    jsonMapper.readValue(json, FoodRecognitionResult.class);
 
             validate(result);
 
