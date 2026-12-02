@@ -28,62 +28,70 @@ public class FoodRecognitionRequestedEventProcessor {
 
     @Async(AsyncConfig.AI_REQUEST_EXECUTOR_BEAN_NAME)
     public void process(FoodRecognitionRequestedEvent event) {
-        log.debug("AI processing started: {}", event.mealEntryId());
+        Long mealEntryId = event.mealEntryId();
+        Long userId = event.userId();
 
-        mealEntryService.markProcessing(event.mealEntryId(), event.userId());
+        log.debug("AI processing started: {}", mealEntryId);
+
+        mealEntryService.markProcessing(mealEntryId, userId);
 
         try {
-            List<MealEntryPhoto> photos = mealEntryPhotoRepository
-                    .findAllById(event.photoIds());
+            List<MealEntryPhoto> photos =
+                    mealEntryPhotoRepository.findAllById(event.photoIds());
 
-            log.debug("Gemini recognition started: {}", event.mealEntryId());
+            log.debug("AI recognition started: {}", mealEntryId);
 
             FoodRecognitionResult result =
                     foodRecognitionService.recognize(photos, event.plateSize());
 
-            log.debug("Gemini recognition completed: {}", event.mealEntryId());
+            log.debug("AI recognition completed: {}", mealEntryId);
 
             switch (result.status()) {
+                case FOOD_FOUND -> {
+                    mealEntryService.updateAiConfidence(
+                            mealEntryId, userId, result.aiConfidence()
+                    );
+
+                    log.debug("Nutrition processing started: {}", mealEntryId);
+                    log.debug("Publishing nutrition event for meal entry {}", mealEntryId);
+
+                    publisher.publish(result, userId, mealEntryId);
+
+                    log.debug("Nutrition event published for meal entry {}", mealEntryId);
+                }
                 case NO_FOOD -> {
                     mealEntryService.markFailed(
-                            event.mealEntryId(), event.userId(),
+                            mealEntryId, userId,
                             MealEntryProcessingError.NO_FOOD_DETECTED
                     );
                     throw new InvalidPhotoException("No food on the photo was detected");
                 }
                 case NOT_RECOGNIZED -> {
                     mealEntryService.markFailed(
-                            event.mealEntryId(), event.userId(),
+                            mealEntryId, userId,
                             MealEntryProcessingError.FOOD_NOT_RECOGNIZED
                     );
                     throw new InvalidPhotoException("The food on photo was not recognized");
                 }
                 case null ->
-                    throw new IllegalStateException("Validated recognition status is null");
+                        throw new IllegalStateException(
+                                "Validated recognition status is null"
+                        );
 
                 default -> {
 
                 }
             }
-
-            mealEntryService.updateAiConfidence(
-                    event.mealEntryId(), event.userId(), result.aiConfidence()
-            );
-
-            log.debug("Nutrition processing started: {}", event.mealEntryId());
-
-            log.debug("Publishing nutrition event for meal entry {}", event.mealEntryId());
-            publisher.publish(result, event.userId(), event.mealEntryId());
-            log.debug("Nutrition event published for meal entry {}", event.mealEntryId());
         } catch (InvalidPhotoException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Food recognition failed for meal entry {}", event.mealEntryId(), e);
+            log.error("Food recognition failed for meal entry {}", mealEntryId, e);
+
             mealEntryService.markFailed(
-                    event.mealEntryId(),
-                    event.userId(),
+                    mealEntryId, userId,
                     MealEntryProcessingError.RECOGNITION_FAILED
             );
+
             throw e;
         }
     }
