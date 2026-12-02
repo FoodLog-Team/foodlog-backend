@@ -1,12 +1,15 @@
 package team.foodlog.backend.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +27,8 @@ import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
 import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 import team.foodlog.backend.dto.auth.token.AccessTokenDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
+import team.foodlog.backend.exception.handler.ErrorResponse;
+import team.foodlog.backend.exception.handler.ValidationErrorResponse;
 import team.foodlog.backend.security.common.AuthenticationService;
 import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 
@@ -345,9 +350,57 @@ public class JwtAuthenticationController implements AuthenticationController<Acc
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(
+            summary = "Check email availability",
+            description = """
+                Checks whether the provided email address is available for registration.
+
+                The email must be provided as a query parameter.
+                No request body or authentication is required.
+
+                Response:
+                - available = true: no account with this email was found.
+                - available = false: an account with this email already exists.
+
+                This endpoint does not reserve the email address.
+                Its availability may change before registration is submitted.
+                """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Email availability checked successfully.",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = EmailAvailabilityResponseDto.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = """
+                        Invalid or missing email query parameter.
+                        Email must not be blank and must have a valid email format.
+                        """,
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ValidationErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while checking email availability.",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ErrorResponse.class
+                            )
+                    )
+            )
+    })
     @GetMapping("/email-availability")
     public EmailAvailabilityResponseDto checkEmailAvailability(
-            @Valid @ModelAttribute EmailAvailabilityRequestDto requestDto
+            @Valid @ModelAttribute @ParameterObject EmailAvailabilityRequestDto requestDto
     ) {
         return authenticationService.checkEmailAvailability(requestDto);
     }
