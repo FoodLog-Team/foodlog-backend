@@ -81,6 +81,8 @@ public class SecurityConfig {
                         "/auth/logout"
                     ).permitAll()
 
+                    .requestMatchers(HttpMethod.GET, "/auth/email-availability").permitAll()
+
                     .requestMatchers(
                         "/swagger-ui/**",
                         "/swagger-ui.html",
