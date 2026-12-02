@@ -159,31 +159,35 @@ public class FoodRecognitionService {
                     FoodRecognitionResult.class
             );
 
-            var violations = validator.validate(result);
-
-            if (!violations.isEmpty()) {
-                throw new ConstraintViolationException(violations);
-            }
-
-            if (result.status() == RecognitionStatus.FOOD_FOUND
-                    && result.items().isEmpty()) {
-                throw new IllegalStateException(
-                        "AI returned FOOD_FOUND with an empty items list"
-                );
-            }
-
-            if (result.status() != RecognitionStatus.FOOD_FOUND
-                    && !result.items().isEmpty()) {
-                throw new IllegalStateException(
-                        "AI returned food items with a non-FOOD_FOUND status"
-                );
-            }
+            validate(result);
 
             return result;
         } catch (JacksonException e) {
             throw new IllegalStateException(
                     "Failed to parse AI response",
                     e
+            );
+        }
+    }
+
+    private void validate(FoodRecognitionResult result) {
+        var violations = validator.validate(result);
+
+        if (!violations.isEmpty()) {
+            throw new ConstraintViolationException(violations);
+        }
+
+        if (result.status() == RecognitionStatus.FOOD_FOUND
+                && result.items().isEmpty()) {
+            throw new IllegalStateException(
+                    "AI returned FOOD_FOUND with an empty items list"
+            );
+        }
+
+        if (result.status() != RecognitionStatus.FOOD_FOUND
+                && !result.items().isEmpty()) {
+            throw new IllegalStateException(
+                    "AI returned food items with a non-FOOD_FOUND status"
             );
         }
     }
