@@ -1,9 +1,7 @@
 package team.foodlog.backend.service.meal;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +10,7 @@ import team.foodlog.backend.dto.meal.MealEntryCreatedResponseDto;
 import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
 import team.foodlog.backend.dto.meal.MealEntryResponseDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
+import team.foodlog.backend.exception.InvalidPhotoException;
 import team.foodlog.backend.mapper.MealEntryItemMapper;
 import team.foodlog.backend.model.MealEntry;
 import team.foodlog.backend.model.enums.AiConfidence;
@@ -55,21 +54,16 @@ public class MealEntryService {
         MealEntry mealEntry = new MealEntry(userId)
                     .setPlateSize(plateSize);
 
-        Objects.requireNonNull(photo1, "At least one photo must be provided");
+        if (photo1 == null || photo2 == null) {
+            throw new InvalidPhotoException("Both photos are required");
+        }
 
         mealEntryRepository.save(mealEntry);
 
-        List<Long> photoIds = new ArrayList<>();
-
-        photoIds.add(
-                mealEntryPhotoService.save(mealEntry, photo1, MealEntryPhotoSlot.PRIMARY)
+        List<Long> photoIds = List.of(
+                mealEntryPhotoService.save(mealEntry, photo1, MealEntryPhotoSlot.PRIMARY),
+                mealEntryPhotoService.save(mealEntry, photo2, MealEntryPhotoSlot.SECONDARY)
         );
-
-        if (photo2 != null) {
-            photoIds.add(
-                    mealEntryPhotoService.save(mealEntry, photo2, MealEntryPhotoSlot.SECONDARY)
-            );
-        }
 
         eventPublisher.publish(
                 new FoodRecognitionRequestedEvent(mealEntry.getId(), userId, photoIds, plateSize)

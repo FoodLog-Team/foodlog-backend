@@ -29,7 +29,11 @@ storage:
 groq:
   apiKey: "groq-test-api-key"
   baseUrl: https://api.groq.com/openai/v1
-  model: ${GROQ_MODEL:qwen/qwen3.8-27b}
+  model: ${GROQ_MODEL}
+  reasoning-effort: ${GROQ_REASONING_EFFORT:medium}
+  max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS:3072}
+  temperature: ${GROQ_TEMPERATURE:0.7}
+  top-p: ${GROQ_TOP_P:0.90}
 
 usda:
   api-key: "usda-test-api-key"

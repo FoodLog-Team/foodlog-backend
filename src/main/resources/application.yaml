@@ -54,6 +54,10 @@ groq:
   apiKey: ${GROQ_API_KEY}
   baseUrl: https://api.groq.com/openai/v1
   model: ${GROQ_MODEL:qwen/qwen3.8-27b}
+  reasoning-effort: ${GROQ_REASONING_EFFORT}
+  max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS}
+  temperature: ${GROQ_TEMPERATURE}
+  top-p: ${GROQ_TOP_P}
 
 usda:
   api-key: ${USDA_API_KEY}

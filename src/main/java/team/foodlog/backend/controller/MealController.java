@@ -88,17 +88,17 @@ public class MealController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public MealEntryCreatedResponseDto createEntry(
             @Parameter(
-                    description = "Primary meal photo. JPEG, PNG, or WEBP; maximum size 10 MB.",
+                    description = "First meal photo. JPEG, PNG, or WEBP; maximum size 10 MB.",
                     required = true
             )
             @RequestPart("photo1") MultipartFile photo1,
             @Parameter(
                     description = """
-                            Optional second photo of the same meal from another angle.
+                            Second photo of the same meal from another angle.
                             JPEG, PNG, or WEBP; maximum size 10 MB.
                             """
             )
-            @RequestPart(value = "photo2", required = false) MultipartFile photo2,
+            @RequestPart(value = "photo2") MultipartFile photo2,
             @Parameter(
                     description = """
                             Approximate plate size used as a scale reference.

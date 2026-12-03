@@ -21,6 +21,7 @@ import team.foodlog.backend.mapper.MealEntryItemMapper;
 import team.foodlog.backend.model.MealEntry;
 import team.foodlog.backend.model.MealEntryItem;
 import team.foodlog.backend.model.enums.MealAnalysisStatus;
+import team.foodlog.backend.model.enums.MealEntryProcessingError;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.repository.MealEntryItemRepository;
 import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
@@ -87,8 +88,17 @@ public class MealEntryItemService {
                 mealEntryId, userId
         );
 
-        if (mealEntry.getAnalysisStatus() != MealAnalysisStatus.COMPLETED) {
-            throw new MealEntryNotReadyException("Meal entry is not completed yet");
+        MealEntryProcessingError processingError = mealEntry.getProcessingError();
+        MealAnalysisStatus analysisStatus = mealEntry.getAnalysisStatus();
+
+        boolean isNotReady =
+                analysisStatus == MealAnalysisStatus.PENDING
+                        || analysisStatus == MealAnalysisStatus.PROCESSING
+                        || (processingError != null
+                        && processingError != MealEntryProcessingError.NUTRITION_FETCHING_FAILED);
+
+        if (isNotReady) {
+            throw new MealEntryNotReadyException("Cannot create meal entry item right now");
         }
 
         mealEntryService.markProcessing(mealEntryId, userId);
