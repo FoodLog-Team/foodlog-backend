@@ -16,4 +16,6 @@ public interface AuthenticationController<T> {
 
     ResponseEntity<Void> logoutAll(HttpServletResponse response);
 
+    ResponseEntity<Void> deleteAccount(HttpServletResponse response);
+
 }

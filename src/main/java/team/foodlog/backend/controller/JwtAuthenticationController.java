@@ -14,6 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,6 +31,7 @@ import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.handler.ErrorResponse;
 import team.foodlog.backend.exception.handler.ValidationErrorResponse;
 import team.foodlog.backend.security.common.AuthenticationService;
+import team.foodlog.backend.security.common.UserDeletionService;
 import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 
 @Tag(
@@ -49,6 +51,8 @@ import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 public class JwtAuthenticationController implements AuthenticationController<AccessTokenDto> {
 
     private final AuthenticationService<TokenPairDto> authenticationService;
+
+    private final UserDeletionService userDeletionService;
 
     private final RefreshTokenCookieFactory cookieFactory;
 
@@ -346,6 +350,16 @@ public class JwtAuthenticationController implements AuthenticationController<Acc
         this.clearCookieHeader(response);
 
         authenticationService.logoutAll();
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    @DeleteMapping("/delete-account")
+    public ResponseEntity<Void> deleteAccount(HttpServletResponse response) {
+        this.clearCookieHeader(response);
+
+        userDeletionService.delete();
 
         return ResponseEntity.noContent().build();
     }
