@@ -354,6 +354,30 @@ public class JwtAuthenticationController implements AuthenticationController<Acc
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(
+            summary = "Delete user account",
+            description = """
+                Permanently deletes the authenticated user's account and all associated data.
+                
+                - Revokes all refresh tokens.
+                - Deletes the user and related database records through cascading deletion.
+                - Schedules deletion of all associated meal photos after
+                  the database transaction commits.
+                - Clears the refresh token cookie.
+                
+                This operation cannot be undone.
+                """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "User account successfully deleted"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication is required or the access token is invalid"
+            )
+    })
     @Override
     @DeleteMapping("/delete-account")
     public ResponseEntity<Void> deleteAccount(HttpServletResponse response) {
