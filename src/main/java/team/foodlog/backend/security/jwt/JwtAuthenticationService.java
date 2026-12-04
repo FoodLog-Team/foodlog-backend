@@ -22,6 +22,7 @@ import team.foodlog.backend.repository.UserRepository;
 import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.security.common.AuthenticationService;
 import team.foodlog.backend.security.refresh.RefreshTokenService;
+import team.foodlog.backend.service.meal.MealEntryPhotoService;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +39,8 @@ public class JwtAuthenticationService implements AuthenticationService<TokenPair
     private final RefreshTokenService<String, RefreshTokenDto> refreshTokenService;
 
     private final UserRepository userRepository;
+
+    private final MealEntryPhotoService mealEntryPhotoService;
 
     @Override
     @Transactional

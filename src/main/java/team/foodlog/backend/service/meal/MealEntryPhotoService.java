@@ -1,5 +1,6 @@
 package team.foodlog.backend.service.meal;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,11 @@ public class MealEntryPhotoService {
 
         return mealEntryPhotoRepository.save(mealEntryPhoto).getId();
 
+    }
+
+    @Transactional
+    public void deleteAll(List<String> photoPaths) {
+        photoPaths.forEach(photoStorage::delete);
     }
 
     private void registerRollbackCleanup(String storageKey) {
