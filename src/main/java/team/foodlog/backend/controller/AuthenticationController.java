@@ -26,7 +26,6 @@ import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
 import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
-import team.foodlog.backend.dto.auth.token.AccessTokenDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.handler.ErrorResponse;
 import team.foodlog.backend.exception.handler.ValidationErrorResponse;
@@ -105,7 +104,7 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/register")
-    public ResponseEntity<AccessTokenDto> register(
+    public ResponseEntity<TokenPairDto> register(
             @Valid @RequestBody UserRegistrationRequestDto requestDto,
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.register(requestDto);
@@ -114,7 +113,7 @@ public class AuthenticationController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(new AccessTokenDto(tokenPair.accessToken()));
+                .body(tokenPair);
     }
 
     @Operation(
@@ -162,16 +161,14 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/login")
-    public ResponseEntity<AccessTokenDto> login(
+    public ResponseEntity<TokenPairDto> login(
             @Valid @RequestBody UserLoginRequestDto requestDto,
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.login(requestDto);
 
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity.ok(
-                new AccessTokenDto(tokenPair.accessToken())
-        );
+        return ResponseEntity.ok(tokenPair);
     }
 
     @Operation(
@@ -230,7 +227,7 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/refresh")
-    public ResponseEntity<AccessTokenDto> refresh(
+    public ResponseEntity<TokenPairDto> refresh(
             @CookieValue(
                     name = RefreshTokenCookieFactory.COOKIE_NAME,
                     required = false
@@ -245,9 +242,7 @@ public class AuthenticationController {
 
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity.ok(
-                new AccessTokenDto(tokenPair.accessToken())
-        );
+        return ResponseEntity.ok(tokenPair);
     }
 
     @Operation(
