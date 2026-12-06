@@ -30,8 +30,8 @@ import team.foodlog.backend.dto.auth.token.AccessTokenDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.handler.ErrorResponse;
 import team.foodlog.backend.exception.handler.ValidationErrorResponse;
-import team.foodlog.backend.security.common.AuthenticationService;
 import team.foodlog.backend.security.common.UserDeletionService;
+import team.foodlog.backend.security.jwt.AuthenticationService;
 import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 
 @Tag(
@@ -50,7 +50,7 @@ import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 @RequestMapping("/auth")
 public class AuthenticationController {
 
-    private final AuthenticationService<TokenPairDto> authenticationService;
+    private final AuthenticationService authenticationService;
 
     private final UserDeletionService userDeletionService;
 

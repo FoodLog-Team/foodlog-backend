@@ -20,13 +20,11 @@ import team.foodlog.backend.exception.RevokedRefreshTokenUsageException;
 import team.foodlog.backend.model.User;
 import team.foodlog.backend.repository.UserRepository;
 import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
-import team.foodlog.backend.security.common.AuthenticationService;
 import team.foodlog.backend.security.refresh.RefreshTokenService;
-import team.foodlog.backend.service.meal.MealEntryPhotoService;
 
 @Service
 @RequiredArgsConstructor
-public class JwtAuthenticationService implements AuthenticationService<TokenPairDto> {
+public class AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
 
@@ -40,9 +38,6 @@ public class JwtAuthenticationService implements AuthenticationService<TokenPair
 
     private final UserRepository userRepository;
 
-    private final MealEntryPhotoService mealEntryPhotoService;
-
-    @Override
     @Transactional
     public TokenPairDto register(UserRegistrationRequestDto requestDto) {
         String email = normalizeEmail(requestDto.email());
@@ -66,7 +61,6 @@ public class JwtAuthenticationService implements AuthenticationService<TokenPair
         );
     }
 
-    @Override
     @Transactional
     public TokenPairDto login(UserLoginRequestDto requestDto) {
         String email = normalizeEmail(requestDto.email());
@@ -93,7 +87,6 @@ public class JwtAuthenticationService implements AuthenticationService<TokenPair
         );
     }
 
-    @Override
     @Transactional(noRollbackFor = RevokedRefreshTokenUsageException.class)
     public TokenPairDto refresh(String token) {
         RefreshTokenDto refreshTokenDto = refreshTokenService.rotate(token);
@@ -104,17 +97,14 @@ public class JwtAuthenticationService implements AuthenticationService<TokenPair
         );
     }
 
-    @Override
     public void logout(String token) {
         refreshTokenService.revoke(token);
     }
 
-    @Override
     public void logoutAll() {
         refreshTokenService.revokeAll(userIdSupplier.get());
     }
 
-    @Override
     @Transactional(readOnly = true)
     public EmailAvailabilityResponseDto checkEmailAvailability(
                 EmailAvailabilityRequestDto requestDto
