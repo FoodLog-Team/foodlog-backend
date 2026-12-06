@@ -51,7 +51,7 @@ public class UserNutritionProfileController {
                     - Height in centimeters (120–230 cm)
                     - Weight in kilograms (30–300 kg)
                     - Biological sex (MALE or FEMALE)
-                    - Activity level (SEDENTARY to EXTRA_ACTIVE)
+                    - Activity level (SEDENTARY to VERY_ACTIVE)
                     - Weight goal (LOSE_WEIGHT, MAINTAIN_WEIGHT, or GAIN_WEIGHT)
                     
                     Once created, the profile is used to calculate recommended nutrition targets.
