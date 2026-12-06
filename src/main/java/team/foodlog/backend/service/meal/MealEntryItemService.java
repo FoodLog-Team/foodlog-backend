@@ -24,7 +24,7 @@ import team.foodlog.backend.model.enums.MealAnalysisStatus;
 import team.foodlog.backend.model.enums.MealEntryProcessingError;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.repository.MealEntryItemRepository;
-import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
+import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
 import team.foodlog.backend.service.nutrition.provider.NutritionInfoRequestedEventPublisher;
 
