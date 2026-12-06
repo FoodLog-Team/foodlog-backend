@@ -33,7 +33,7 @@ public class AuthenticationService {
 
     private final JwtService jwtService;
 
-    private final RefreshTokenService<String, RefreshTokenDto> refreshTokenService;
+    private final RefreshTokenService refreshTokenService;
 
     private final UserRepository userRepository;
 
