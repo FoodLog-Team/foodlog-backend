@@ -20,13 +20,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
 import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
-import team.foodlog.backend.dto.auth.token.AccessTokenDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.handler.ErrorResponse;
 import team.foodlog.backend.exception.handler.ValidationErrorResponse;
@@ -41,8 +41,8 @@ import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
                 access token refreshing and session management.
                 
                 Authentication uses a JWT access token and an opaque refresh token.
-                The access token is returned in the response body.
-                The refresh token is stored in an HttpOnly cookie.
+                Both tokens are returned in the response body.
+                The refresh token is also stored in an HttpOnly cookie.
                 """
 )
 @RestController
@@ -73,6 +73,7 @@ public class AuthenticationController {
                     - Creates a new user account.
                     - Generates a JWT access token valid for 15 minutes.
                     - Generates an opaque refresh token valid for 30 days.
+                    - Returns both tokens in the response body.
                     - Stores the refresh token in an HttpOnly cookie.
                     """
     )
@@ -81,8 +82,9 @@ public class AuthenticationController {
                     responseCode = "201",
                     description = """
                             User successfully registered.
-                            Access token returned and refresh token
-                            cookie set."""
+                            Access and refresh tokens are returned in the response body.
+                            Refresh token cookie is also set.
+                            """
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -105,16 +107,15 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/register")
-    public ResponseEntity<AccessTokenDto> register(
+    @ResponseStatus(HttpStatus.CREATED)
+    public TokenPairDto register(
             @Valid @RequestBody UserRegistrationRequestDto requestDto,
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.register(requestDto);
 
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(new AccessTokenDto(tokenPair.accessToken()));
+        return tokenPair;
     }
 
     @Operation(
@@ -126,6 +127,7 @@ public class AuthenticationController {
                     - Validates user credentials.
                     - Generates a JWT access token valid for 15 minutes.
                     - Generates an opaque refresh token valid for 30 days.
+                    - Returns both tokens in the response body.
                     - Stores the refresh token in an HttpOnly cookie.
                     
                     The access token must be used in the Authorization header
@@ -139,8 +141,9 @@ public class AuthenticationController {
             @ApiResponse(
                     responseCode = "200",
                     description = """
-                            Authentication successful. Access token returned and refresh token
-                            cookie set.
+                            Authentication successful.
+                            Access and refresh tokens returned in the response body.
+                            Refresh token cookie also set.
                             """
             ),
             @ApiResponse(
@@ -152,26 +155,26 @@ public class AuthenticationController {
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Unauthorized. The provided email or password is incorrect. "
-                            + "Returned when the user is not found or the password does not match."
+                    description = """
+                            Unauthorized. The provided email or password is incorrect.
+                            Returned when the user is not found or the password does not match."""
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Internal server error. An unexpected error occurred during "
-                            + "authentication."
+                    description = """
+                            Internal server error.
+                            An unexpected error occurred during authentication."""
             )
     })
     @PostMapping("/login")
-    public ResponseEntity<AccessTokenDto> login(
+    public ResponseEntity<TokenPairDto> login(
             @Valid @RequestBody UserLoginRequestDto requestDto,
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.login(requestDto);
 
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity.ok(
-                new AccessTokenDto(tokenPair.accessToken())
-        );
+        return ResponseEntity.ok(tokenPair);
     }
 
     @Operation(
@@ -186,6 +189,7 @@ public class AuthenticationController {
                     - Revokes the previous refresh token.
                     - Generates a new refresh token.
                     - Generates a new JWT access token.
+                    - Returns both tokens in the response body.
                     - Updates the refresh token cookie.
                     
                     Refresh token lifetime: 30 days.
@@ -201,8 +205,9 @@ public class AuthenticationController {
             @ApiResponse(
                     responseCode = "200",
                     description = """
-                            Tokens successfully rotated. New access token returned and refresh
-                            cookie updated.
+                            Tokens successfully rotated.
+                            New access and refresh tokens returned in the response body.
+                            Refresh token cookie updated.
                             """
             ),
             @ApiResponse(
@@ -230,7 +235,7 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/refresh")
-    public ResponseEntity<AccessTokenDto> refresh(
+    public TokenPairDto refresh(
             @CookieValue(
                     name = RefreshTokenCookieFactory.COOKIE_NAME,
                     required = false
@@ -245,9 +250,7 @@ public class AuthenticationController {
 
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity.ok(
-                new AccessTokenDto(tokenPair.accessToken())
-        );
+        return tokenPair;
     }
 
     @Operation(
@@ -288,7 +291,8 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(
             @CookieValue(
                     name = RefreshTokenCookieFactory.COOKIE_NAME,
                     required = false
@@ -299,8 +303,6 @@ public class AuthenticationController {
         if (refreshToken != null && !refreshToken.isBlank()) {
             authenticationService.logout(refreshToken);
         }
-
-        return ResponseEntity.noContent().build();
     }
 
     @Operation(
@@ -375,12 +377,11 @@ public class AuthenticationController {
             )
     })
     @DeleteMapping("/delete-account")
-    public ResponseEntity<Void> deleteAccount(HttpServletResponse response) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(HttpServletResponse response) {
         this.clearCookieHeader(response);
 
         userDeletionService.delete();
-
-        return ResponseEntity.noContent().build();
     }
 
     @Operation(
