@@ -33,8 +33,7 @@ CREATE TABLE user_nutrition_profiles (
             'SEDENTARY',
             'LIGHTLY_ACTIVE',
             'MODERATELY_ACTIVE',
-            'VERY_ACTIVE',
-            'EXTRA_ACTIVE'
+            'VERY_ACTIVE'
         )),
 
     CONSTRAINT chk_user_profiles_weight_goal

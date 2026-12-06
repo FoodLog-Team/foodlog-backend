@@ -22,12 +22,7 @@ public enum ActivityLevel {
     MODERATELY_ACTIVE(BigDecimal.valueOf(1.55)),
 
     @Schema(description = "Hard exercise or sports 6-7 days per week. Multiplier: 1.725")
-    VERY_ACTIVE(BigDecimal.valueOf(1.725)),
-
-    @Schema(description = """
-            Very hard exercise, physical job, or training twice per day.
-            Multiplier: 1.9""")
-    EXTRA_ACTIVE(BigDecimal.valueOf(1.9));
+    VERY_ACTIVE(BigDecimal.valueOf(1.725));
 
     private final BigDecimal multiplier;
 

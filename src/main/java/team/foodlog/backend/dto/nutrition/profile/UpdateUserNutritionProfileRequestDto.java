@@ -68,8 +68,7 @@ public record UpdateUserNutritionProfileRequestDto(
                         "SEDENTARY",
                         "LIGHTLY_ACTIVE",
                         "MODERATELY_ACTIVE",
-                        "VERY_ACTIVE",
-                        "EXTRA_ACTIVE"
+                        "VERY_ACTIVE"
                 }
         )
         ActivityLevel activityLevel,

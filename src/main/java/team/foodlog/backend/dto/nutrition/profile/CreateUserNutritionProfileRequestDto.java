@@ -78,15 +78,13 @@ public record CreateUserNutritionProfileRequestDto(
                         LIGHTLY_ACTIVE (1.375) = light exercise 1-3 days/week;
                         MODERATELY_ACTIVE (1.55) = moderate exercise 3-5 days/week;
                         VERY_ACTIVE (1.725) = hard exercise 6-7 days/week;
-                        EXTRA_ACTIVE (1.9) = very hard exercise, physical job,
                         or training twice a day.""",
                 example = "MODERATELY_ACTIVE",
                 allowableValues = {
                         "SEDENTARY",
                         "LIGHTLY_ACTIVE",
                         "MODERATELY_ACTIVE",
-                        "VERY_ACTIVE",
-                        "EXTRA_ACTIVE"
+                        "VERY_ACTIVE"
                 },
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
