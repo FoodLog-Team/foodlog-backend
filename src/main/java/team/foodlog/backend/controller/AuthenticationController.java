@@ -50,6 +50,8 @@ import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 @RequestMapping("/auth")
 public class AuthenticationController {
 
+    private static final String CACHE_CONTROL_HEADER_VALUE = "no-store";
+
     private final AuthenticationService authenticationService;
 
     private final UserDeletionService userDeletionService;
@@ -113,6 +115,7 @@ public class AuthenticationController {
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.register(requestDto);
 
+        response.setHeader(HttpHeaders.CACHE_CONTROL, CACHE_CONTROL_HEADER_VALUE);
         this.addCookieHeader(response, tokenPair.refreshToken());
 
         return tokenPair;
@@ -172,6 +175,7 @@ public class AuthenticationController {
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.login(requestDto);
 
+        response.setHeader(HttpHeaders.CACHE_CONTROL, CACHE_CONTROL_HEADER_VALUE);
         this.addCookieHeader(response, tokenPair.refreshToken());
 
         return ResponseEntity.ok(tokenPair);
@@ -248,6 +252,7 @@ public class AuthenticationController {
 
         TokenPairDto tokenPair = authenticationService.refresh(refreshToken);
 
+        response.setHeader(HttpHeaders.CACHE_CONTROL, CACHE_CONTROL_HEADER_VALUE);
         this.addCookieHeader(response, tokenPair.refreshToken());
 
         return tokenPair;
@@ -344,12 +349,10 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/logout-all")
-    public ResponseEntity<Void> logoutAll(HttpServletResponse response) {
+    public void logoutAll(HttpServletResponse response) {
         this.clearCookieHeader(response);
 
         authenticationService.logoutAll();
-
-        return ResponseEntity.noContent().build();
     }
 
     @Operation(
