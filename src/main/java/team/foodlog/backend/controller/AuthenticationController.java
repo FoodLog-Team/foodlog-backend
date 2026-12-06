@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
@@ -104,16 +105,15 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/register")
-    public ResponseEntity<TokenPairDto> register(
+    @ResponseStatus(HttpStatus.CREATED)
+    public TokenPairDto register(
             @Valid @RequestBody UserRegistrationRequestDto requestDto,
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.register(requestDto);
 
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(tokenPair);
+        return tokenPair;
     }
 
     @Operation(
@@ -227,7 +227,7 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/refresh")
-    public ResponseEntity<TokenPairDto> refresh(
+    public TokenPairDto refresh(
             @CookieValue(
                     name = RefreshTokenCookieFactory.COOKIE_NAME,
                     required = false
@@ -242,7 +242,7 @@ public class AuthenticationController {
 
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity.ok(tokenPair);
+        return tokenPair;
     }
 
     @Operation(
@@ -283,7 +283,8 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(
             @CookieValue(
                     name = RefreshTokenCookieFactory.COOKIE_NAME,
                     required = false
@@ -294,8 +295,6 @@ public class AuthenticationController {
         if (refreshToken != null && !refreshToken.isBlank()) {
             authenticationService.logout(refreshToken);
         }
-
-        return ResponseEntity.noContent().build();
     }
 
     @Operation(
@@ -370,12 +369,11 @@ public class AuthenticationController {
             )
     })
     @DeleteMapping("/delete-account")
-    public ResponseEntity<Void> deleteAccount(HttpServletResponse response) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(HttpServletResponse response) {
         this.clearCookieHeader(response);
 
         userDeletionService.delete();
-
-        return ResponseEntity.noContent().build();
     }
 
     @Operation(
