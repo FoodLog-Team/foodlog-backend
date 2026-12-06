@@ -19,7 +19,6 @@ import team.foodlog.backend.exception.EmailAlreadyRegisteredException;
 import team.foodlog.backend.exception.RevokedRefreshTokenUsageException;
 import team.foodlog.backend.model.User;
 import team.foodlog.backend.repository.UserRepository;
-import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.security.refresh.RefreshTokenService;
 
 @Service

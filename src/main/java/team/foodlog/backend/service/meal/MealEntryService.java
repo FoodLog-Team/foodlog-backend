@@ -21,7 +21,7 @@ import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.model.enums.PlateSize;
 import team.foodlog.backend.repository.MealEntryItemRepository;
 import team.foodlog.backend.repository.MealEntryRepository;
-import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
+import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.service.meal.recognition.FoodRecognitionRequestedEvent;
 import team.foodlog.backend.service.meal.recognition.FoodRecognitionRequestedEventPublisher;
 import team.foodlog.backend.service.nutrition.NutritionCalculator;

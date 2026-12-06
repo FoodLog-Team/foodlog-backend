@@ -12,7 +12,7 @@ import team.foodlog.backend.exception.UserNutritionProfileAlreadyCreatedExceptio
 import team.foodlog.backend.mapper.UserNutritionProfileMapper;
 import team.foodlog.backend.model.UserNutritionProfile;
 import team.foodlog.backend.repository.UserNutritionProfileRepository;
-import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
+import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.service.nutrition.target.NutritionTargetSynchronizator;
 
 @Service

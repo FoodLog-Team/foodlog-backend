@@ -11,7 +11,7 @@ import team.foodlog.backend.mapper.NutritionTargetMapper;
 import team.foodlog.backend.model.NutritionTarget;
 import team.foodlog.backend.model.enums.TargetMode;
 import team.foodlog.backend.repository.NutritionTargetRepository;
-import team.foodlog.backend.security.common.AuthenticatedUserIdSupplier;
+import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.service.nutrition.calculator.NutritionTargetCalculationRegistry;
 import team.foodlog.backend.service.nutrition.calculator.NutritionTargetCalculationResult;
 import team.foodlog.backend.service.nutrition.enums.NutritionFormulaType;

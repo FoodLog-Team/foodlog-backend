@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import team.foodlog.backend.dto.auth.token.RefreshTokenDto;
 import team.foodlog.backend.repository.UserRepository;
+import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.security.refresh.RefreshTokenService;
 
 @Component
