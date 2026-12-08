@@ -6,6 +6,7 @@ CREATE TABLE meal_entries(
     ai_confidence VARCHAR(32) NOT NULL DEFAULT 'UNKNOWN',
     processing_error VARCHAR(32),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status_changed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_meal_entries_user_id
         FOREIGN KEY (user_id)

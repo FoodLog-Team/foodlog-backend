@@ -8,6 +8,7 @@ CREATE TABLE meal_entry_items(
     protein_per_100g NUMERIC(6, 2),
     fat_per_100g NUMERIC(6, 2),
     status VARCHAR(32) NOT NULL,
+    status_changed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_meal_entry_items_meal_entry_id
         FOREIGN KEY (meal_entry_id)
