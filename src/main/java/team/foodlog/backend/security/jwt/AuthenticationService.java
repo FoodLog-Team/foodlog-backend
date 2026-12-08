@@ -20,6 +20,7 @@ import team.foodlog.backend.exception.RevokedRefreshTokenUsageException;
 import team.foodlog.backend.model.User;
 import team.foodlog.backend.repository.UserRepository;
 import team.foodlog.backend.security.refresh.RefreshTokenService;
+import team.foodlog.backend.service.nutrition.profile.UserNutritionProfileService;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +37,8 @@ public class AuthenticationService {
     private final RefreshTokenService refreshTokenService;
 
     private final UserRepository userRepository;
+
+    private final UserNutritionProfileService userNutritionProfileService;
 
     @Transactional
     public TokenPairDto register(UserRegistrationRequestDto requestDto) {
@@ -54,6 +57,9 @@ public class AuthenticationService {
         userRepository.saveAndFlush(user);
 
         Long userId = user.getId();
+
+        userNutritionProfileService.createDefault(userId);
+
         return new TokenPairDto(
                 jwtService.generateAccessToken(userId),
                 refreshTokenService.create(userId).refreshToken()
