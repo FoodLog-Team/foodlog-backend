@@ -58,6 +58,10 @@ public class MealEntry {
     private MealEntryProcessingError processingError;
 
     @CreationTimestamp
+    @Column(name = "status_changed_at", nullable = false)
+    private Instant statusChangedAt;
+
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false)
     @Setter(AccessLevel.NONE)
     private Instant createdAt;
