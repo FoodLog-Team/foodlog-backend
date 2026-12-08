@@ -1,6 +1,8 @@
 package team.foodlog.backend.service.meal;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -42,6 +44,8 @@ public class MealEntryService {
     private final MealEntryItemRepository mealEntryItemRepository;
 
     private final MealEntryItemMapper mealEntryItemMapper;
+
+    private final Clock clock;
 
     @Transactional
     public MealEntryCreatedResponseDto create(
@@ -121,14 +125,14 @@ public class MealEntryService {
             return;
         }
 
-        mealEntry.setAnalysisStatus(MealAnalysisStatus.PROCESSING);
+        updateStatus(mealEntry, MealAnalysisStatus.PROCESSING);
     }
 
     @Transactional
     public void markFailed(Long id, Long userId, MealEntryProcessingError error) {
-        findMealEntryForUpdate(id, userId)
-                .setAnalysisStatus(MealAnalysisStatus.FAILED)
-                .setProcessingError(error);
+        MealEntry mealEntry = findMealEntryForUpdate(id, userId);
+        updateStatus(mealEntry, MealAnalysisStatus.FAILED);
+        mealEntry.setProcessingError(error);
     }
 
     @Transactional
@@ -142,7 +146,7 @@ public class MealEntryService {
 
         if (mealEntryItemRepository.existsByMealEntryIdAndStatus(
                 id, MealItemFetchingStatus.PENDING)) {
-            mealEntry.setAnalysisStatus(MealAnalysisStatus.PROCESSING);
+            updateStatus(mealEntry, MealAnalysisStatus.PROCESSING);
             return;
         }
 
@@ -152,7 +156,7 @@ public class MealEntryService {
             return;
         }
 
-        mealEntry.setAnalysisStatus(MealAnalysisStatus.COMPLETED);
+        updateStatus(mealEntry, MealAnalysisStatus.COMPLETED);
         mealEntry.setProcessingError(null);
     }
 
@@ -180,6 +184,13 @@ public class MealEntryService {
         return mealEntryRepository.findForUser(id, userId).orElseThrow(
                 () -> new EntityNotFoundException("Meal entry was not found")
         );
+    }
+
+    private void updateStatus(MealEntry mealEntry, MealAnalysisStatus status) {
+        if (mealEntry.getAnalysisStatus() != status) {
+            mealEntry.setAnalysisStatus(status)
+                    .setStatusChangedAt(Instant.now(clock));
+        }
     }
 
 }
