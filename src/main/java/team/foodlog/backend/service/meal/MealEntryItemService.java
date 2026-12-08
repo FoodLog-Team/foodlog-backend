@@ -71,10 +71,10 @@ public class MealEntryItemService {
                     .setKcalPer100g(nutritionInfo.kcal())
                     .setCarbsPer100g(nutritionInfo.carbs())
                     .setProteinPer100g(nutritionInfo.protein())
-                    .setFatPer100g(nutritionInfo.fat())
-                    .setStatus(MealItemFetchingStatus.COMPLETED);
+                    .setFatPer100g(nutritionInfo.fat());
+            updateStatus(mealEntryItem, MealItemFetchingStatus.COMPLETED);
         } else {
-            mealEntryItem.setStatus(MealItemFetchingStatus.FAILED);
+            updateStatus(mealEntryItem, MealItemFetchingStatus.FAILED);
         }
     }
 
@@ -205,5 +205,12 @@ public class MealEntryItemService {
                 .orElseThrow(
                         () -> new EntityNotFoundException("Meal entry item was not found")
                 );
+    }
+
+    private void updateStatus(MealEntryItem mealEntryItem, MealItemFetchingStatus status) {
+        if (mealEntryItem.getStatus() != status) {
+            mealEntryItem.setStatus(status)
+                    .setStatusChangedAt(Instant.now(clock));
+        }
     }
 }
