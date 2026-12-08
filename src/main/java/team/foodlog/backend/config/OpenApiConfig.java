@@ -40,11 +40,10 @@ import org.springframework.context.annotation.Configuration;
                         
                         ## Nutrition Profile
                         
-                        Before using nutrition-related endpoints,
-                        the user must create a nutrition profile
-                        via `POST /nutrition-profile`. The profile stores physical
-                        characteristics and fitness
-                        goals used to calculate personalized nutrition recommendations.
+                        A nutrition profile is created automatically when a user registers.
+                        The profile stores default physical characteristics and fitness goals used
+                        to calculate personalized nutrition recommendations. Update it via
+                        `PATCH /nutrition-profile`.
                         
                         ## Nutrition Targets
                         

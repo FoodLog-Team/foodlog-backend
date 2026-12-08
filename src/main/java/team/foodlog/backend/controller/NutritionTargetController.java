@@ -96,8 +96,7 @@ public class NutritionTargetController {
                     responseCode = "404",
                     description = """
                             Not found. The user's nutrition profile does not exist.
-                            Create a nutrition profile first via POST /nutrition-profile
-                            before calculating recommendations.
+                            Profiles are created automatically during registration.
                             """
             ),
             @ApiResponse(
@@ -152,8 +151,8 @@ public class NutritionTargetController {
                     responseCode = "404",
                     description = """
                             Not found. No nutrition target configuration exists
-                            for the authenticated user. Create a nutrition profile or
-                            calculate recommendations first.
+                            for the authenticated user. A recommended target is initialized
+                            during registration; calculate recommendations to create one if needed.
                             """
             ),
             @ApiResponse(
@@ -209,8 +208,8 @@ public class NutritionTargetController {
                     responseCode = "404",
                     description = """
                             No nutrition target configuration exists for this user yet.
-                            Create a nutrition profile first.
-                            A recommended target is initialized automatically.
+                            A recommended target is initialized during registration; calculate
+                            recommendations first if the target has not been initialized.
                             """
             ),
             @ApiResponse(
