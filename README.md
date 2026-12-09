@@ -70,8 +70,10 @@ Copy the provided environment template:
 cp .env.example .env
 ```
 
-Set the database credentials and API keys in `.env`. The remaining values below match
-the defaults in `.env.example` and can be adjusted as needed:
+Fill in the database credentials, API keys, and JWT secret in `.env`. The values below
+are a local-development example; replace the sample credentials with strong values
+outside local development. For local HTTP, set `REFRESH_TOKEN_COOKIE_SECURE=false`;
+use `true` when running behind HTTPS. Docker Compose uses the `dev` profile by default.
 
 ``` dotenv
 # Runtime profile (`dev` is the default)
@@ -219,7 +221,8 @@ Authorization: Bearer <access-token>
 | --- | --- | --- | --- |
 | `photo1` | File | Yes | Primary meal photo. JPEG, PNG, or WEBP; max 10 MB. |
 | `photo2` | File | Yes | Second view of the same meal. JPEG, PNG, or WEBP; max 10 MB. |
-| `plateSize` | String | No | `SMALL`, `MEDIUM`, or `LARGE`; defaults to `MEDIUM`. |
+| `plateSize` | String | Yes | `SMALL` (22 cm), `MEDIUM` (26 cm), or `LARGE` (30 cm). |
+| `plateType` | String | Yes | `DINNER_PLATE`, `SIDE_PLATE`, `DEEP_PLATE`, or `BOWL`. |
 
 The endpoint returns `202 Accepted` with the newly created meal entry ID
 and its initial processing status.
@@ -310,6 +313,8 @@ Meal processing is asynchronous:
 1.  The application stores the uploaded photos.
 2.  Groq analyzes the photos and returns recognized food items with
     estimated weights.
+    Recognition also uses the required `plateSize` and `plateType` values
+    as visual references.
 3.  The application searches USDA FoodData Central for nutritional
     information.
 4.  Nutrition values are calculated for each item based on its weight.

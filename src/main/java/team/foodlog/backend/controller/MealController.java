@@ -103,15 +103,25 @@ public class MealController {
             @Parameter(
                     description = """
                             Approximate plate size used as a scale reference.
-                            Defaults to MEDIUM.
+                            Required. SMALL corresponds to 22 cm, MEDIUM to 26 cm,
+                            and LARGE to 30 cm.
                             """,
+                    required = true,
                     schema = @Schema(
-                            defaultValue = "MEDIUM",
                             allowableValues = {"SMALL", "MEDIUM", "LARGE"}
                     )
             )
             @RequestParam(value = "plateSize")
             PlateSize plateSize,
+            @Parameter(
+                    description = "Required plate type used as a visual reference.",
+                    required = true,
+                    schema = @Schema(
+                            allowableValues = {
+                                    "DINNER_PLATE", "SIDE_PLATE", "DEEP_PLATE", "BOWL"
+                            }
+                    )
+            )
             @RequestParam(value = "plateType")
             PlateType plateType
     ) {

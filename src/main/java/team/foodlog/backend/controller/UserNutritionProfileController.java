@@ -93,7 +93,12 @@ public class UserNutritionProfileController {
                     responseCode = "200",
                     description = """
                             Nutrition profile updated successfully. Returns the updated profile.
-                            """
+                            """,
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = UserNutritionProfileResponseDto.class
+                            )
+                    )
             ),
             @ApiResponse(
                     responseCode = "400",
