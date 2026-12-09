@@ -56,14 +56,16 @@ public class UserNutritionProfileService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public UserNutritionProfileResponseDto getProfile() {
+        return userNutritionProfileMapper.toResponseDto(
+                getUserNutritionProfile()
+        );
+    }
+
     @Transactional
     public UserNutritionProfileResponseDto update(UpdateUserNutritionProfileRequestDto requestDto) {
-        UserNutritionProfile userNutritionProfile = userNutritionProfileRepository
-                .findById(userIdSupplier.get())
-                .orElseThrow(
-                        () -> new EntityNotFoundException(
-                                "Profile was not found")
-                );
+        UserNutritionProfile userNutritionProfile = getUserNutritionProfile();
 
         userNutritionProfileMapper.update(requestDto, userNutritionProfile);
 
@@ -77,13 +79,16 @@ public class UserNutritionProfileService {
 
     @Transactional(readOnly = true)
     public UserNutritionProfileDto getProfileDto() {
-        return userNutritionProfileMapper.toDto(
-                userNutritionProfileRepository.findById(userIdSupplier.get())
-                        .orElseThrow(
-                                () -> new EntityNotFoundException(
-                                        "User nutrition profile was not created yet")
-                        )
-        );
+        return userNutritionProfileMapper.toDto(getUserNutritionProfile());
+    }
+
+    private UserNutritionProfile getUserNutritionProfile() {
+        return userNutritionProfileRepository
+                .findById(userIdSupplier.get())
+                .orElseThrow(
+                        () -> new EntityNotFoundException(
+                                "Profile was not found")
+                );
     }
 
 }
