@@ -14,7 +14,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
 
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_LOCAL_PORT:-5432}:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -35,11 +35,13 @@ services:
       - .env
 
     environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-dev}
+
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:${POSTGRES_DOCKER_PORT}/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
 
-      MEAL_PHOTOS_DIRECTORY: /application/uploads
+      MEAL_PHOTOS_DIRECTORY: ${MEAL_PHOTOS_DIRECTORY}
 
     depends_on:
       postgres:
