@@ -1,0 +1,7 @@
+storage:
+  meal-photos-directory: ./uploads
+
+logging:
+  level:
+    team.foodlog.backend: DEBUG
+    org.hibernate.SQL: DEBUG
