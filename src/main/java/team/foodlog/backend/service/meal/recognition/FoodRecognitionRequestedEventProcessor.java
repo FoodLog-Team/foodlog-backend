@@ -42,7 +42,9 @@ public class FoodRecognitionRequestedEventProcessor {
             log.debug("AI recognition started: {}", mealEntryId);
 
             FoodRecognitionResult result =
-                    foodRecognitionService.recognize(photos, event.plateSize());
+                    foodRecognitionService.recognize(
+                            photos, event.plateSize(), event.plateType()
+                    );
 
             log.debug("AI recognition completed: {}", mealEntryId);
 

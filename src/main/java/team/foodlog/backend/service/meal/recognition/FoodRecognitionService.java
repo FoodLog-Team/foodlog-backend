@@ -17,6 +17,7 @@ import org.springframework.web.client.RestClient;
 import team.foodlog.backend.config.AiConfig;
 import team.foodlog.backend.model.MealEntryPhoto;
 import team.foodlog.backend.model.enums.PlateSize;
+import team.foodlog.backend.model.enums.PlateType;
 import team.foodlog.backend.properties.GroqProperties;
 import team.foodlog.backend.service.meal.recognition.enums.RecognitionStatus;
 import team.foodlog.backend.service.photo.PhotoStorage;
@@ -87,8 +88,8 @@ public class FoodRecognitionService {
     private static final String SYSTEM_PROMPT = """
             You identify foods and estimate their edible weights from exactly
             two photos of the same meal taken from different angles. You also
-            receive the plate diameter in centimeters.
-
+            receive the exact plate diameter in centimeters and the plate type.
+    
             RULES:
             - Identify all visually distinguishable foods. Separate ingredients
               only when they can be distinguished; otherwise identify the dish.
@@ -96,14 +97,25 @@ public class FoodRecognitionService {
             - Never invent ingredients, sauces, oils, seasonings or cooking methods.
             - Ignore non-food objects.
             - The input always consists of exactly two photos of the same meal
-              taken from different angles and plate diameter in centimeters.
-              Analyze both photos together as complementary views of the same meal,
-              not as separate meals, to improve food identification and weight estimation.
-              Never count the same food or portion twice.
+              taken from different angles, plate diameter in centimeters and
+              plate type. Analyze both photos together as complementary views
+              of the same meal, not as separate meals, to improve food
+              identification and weight estimation. Never count the same food
+              or portion twice.
             - Treat the provided plate diameter as exact and use it as a fixed
               visual scale reference when estimating food dimensions, portion
               sizes and weights. Do not independently estimate or modify the
               diameter.
+            - Use the provided plate type to interpret the shape, proportions
+              and available food area of the serving dish:
+              DINNER_PLATE = standard large, relatively flat plate;
+              SIDE_PLATE = smaller, relatively flat plate;
+              DEEP_PLATE = deep plate with raised sides and greater depth;
+              BOWL = bowl-shaped container with a curved interior and
+              potentially substantial depth.
+              Do not assume an exact volume or capacity from the plate type.
+              Use visible dimensions and both camera angles to estimate depth
+              and food volume.
             - Every food name MUST begin with its main ingredient as the first
               word (for a dish identified as a whole, its main or defining
               ingredient). Write "Chicken, breast, grilled", not
@@ -120,10 +132,11 @@ public class FoodRecognitionService {
               same name by summing their weights, but never sum the same
               portion seen in both photos. Keep different foods separate.
             - Estimate edible weight in positive integer grams.
-              Use both camera angles and
-              the provided plate diameter as the scale reference. Consider
-              visible dimensions, food thickness, volume and portion
-              distribution. Avoid double-counting.
+              Use both camera angles, the provided plate diameter and plate
+              type as complementary visual references. Consider visible
+              dimensions, food thickness, volume and portion distribution.
+              Account for the depth and shape of the serving dish when
+              estimating food volume. Avoid double-counting.
             - aiConfidence is one overall confidence for the entire meal,
               considering both food identification and weight estimation:
               HIGH = reliable, MEDIUM = some uncertainty,
@@ -141,7 +154,8 @@ public class FoodRecognitionService {
             """;
 
     private static final String USER_PROMPT = """
-            Plate diameter: %d cm
+            Plate diameter: %d cm,
+            Plate type: %s
             """;
 
     private final GroqProperties groqProperties;
@@ -156,7 +170,7 @@ public class FoodRecognitionService {
     private final PhotoStorage photoStorage;
 
     public FoodRecognitionResult recognize(
-            List<MealEntryPhoto> photos, PlateSize plateSize
+            List<MealEntryPhoto> photos, PlateSize plateSize, PlateType plateType
     ) {
         if (photos.size() != 2) {
             throw new IllegalArgumentException("2 photos must be sent");
@@ -167,7 +181,9 @@ public class FoodRecognitionService {
         content.add(Map.of(
                 "type", "text",
                 "text", SYSTEM_PROMPT + "\n\n"
-                        + USER_PROMPT.formatted(plateSize.getDiameterCm())
+                        + USER_PROMPT.formatted(
+                                plateSize.getDiameterCm(), plateType.toString()
+                )
         ));
 
         photos.forEach(photo -> content.add(toMedia(photo)));
