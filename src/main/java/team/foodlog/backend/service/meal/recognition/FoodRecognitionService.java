@@ -17,6 +17,7 @@ import org.springframework.web.client.RestClient;
 import team.foodlog.backend.config.AiConfig;
 import team.foodlog.backend.model.MealEntryPhoto;
 import team.foodlog.backend.model.enums.PlateSize;
+import team.foodlog.backend.model.enums.PlateType;
 import team.foodlog.backend.properties.GroqProperties;
 import team.foodlog.backend.service.meal.recognition.enums.RecognitionStatus;
 import team.foodlog.backend.service.photo.PhotoStorage;
@@ -141,7 +142,8 @@ public class FoodRecognitionService {
             """;
 
     private static final String USER_PROMPT = """
-            Plate diameter: %d cm
+            Plate diameter: %d cm,
+            Plate type: %s
             """;
 
     private final GroqProperties groqProperties;
@@ -156,7 +158,7 @@ public class FoodRecognitionService {
     private final PhotoStorage photoStorage;
 
     public FoodRecognitionResult recognize(
-            List<MealEntryPhoto> photos, PlateSize plateSize
+            List<MealEntryPhoto> photos, PlateSize plateSize, PlateType plateType
     ) {
         if (photos.size() != 2) {
             throw new IllegalArgumentException("2 photos must be sent");
@@ -167,7 +169,9 @@ public class FoodRecognitionService {
         content.add(Map.of(
                 "type", "text",
                 "text", SYSTEM_PROMPT + "\n\n"
-                        + USER_PROMPT.formatted(plateSize.getDiameterCm())
+                        + USER_PROMPT.formatted(
+                                plateSize.getDiameterCm(), plateType.toString()
+                )
         ));
 
         photos.forEach(photo -> content.add(toMedia(photo)));

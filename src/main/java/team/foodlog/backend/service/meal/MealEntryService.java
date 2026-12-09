@@ -21,6 +21,7 @@ import team.foodlog.backend.model.enums.MealEntryPhotoSlot;
 import team.foodlog.backend.model.enums.MealEntryProcessingError;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.model.enums.PlateSize;
+import team.foodlog.backend.model.enums.PlateType;
 import team.foodlog.backend.repository.MealEntryItemRepository;
 import team.foodlog.backend.repository.MealEntryRepository;
 import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
@@ -51,7 +52,8 @@ public class MealEntryService {
     public MealEntryCreatedResponseDto create(
             MultipartFile photo1,
             MultipartFile photo2,
-            PlateSize plateSize
+            PlateSize plateSize,
+            PlateType plateType
     ) {
         Long userId = userIdSupplier.get();
 
@@ -70,7 +72,10 @@ public class MealEntryService {
         );
 
         eventPublisher.publish(
-                new FoodRecognitionRequestedEvent(mealEntry.getId(), userId, photoIds, plateSize)
+                new FoodRecognitionRequestedEvent(
+                        mealEntry.getId(), userId,
+                        photoIds, plateSize, plateType
+                )
         );
 
         return new MealEntryCreatedResponseDto(

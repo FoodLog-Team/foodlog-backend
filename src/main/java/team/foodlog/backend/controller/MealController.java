@@ -34,6 +34,7 @@ import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
 import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.model.enums.PlateSize;
+import team.foodlog.backend.model.enums.PlateType;
 import team.foodlog.backend.service.meal.MealEntryItemService;
 import team.foodlog.backend.service.meal.MealEntryService;
 
@@ -109,10 +110,12 @@ public class MealController {
                             allowableValues = {"SMALL", "MEDIUM", "LARGE"}
                     )
             )
-            @RequestParam(value = "plateSize", required = false, defaultValue = "MEDIUM")
-            PlateSize plateSize
+            @RequestParam(value = "plateSize")
+            PlateSize plateSize,
+            @RequestParam(value = "plateType")
+            PlateType plateType
     ) {
-        return mealEntryService.create(photo1, photo2, plateSize);
+        return mealEntryService.create(photo1, photo2, plateSize, plateType);
     }
 
     @Operation(
