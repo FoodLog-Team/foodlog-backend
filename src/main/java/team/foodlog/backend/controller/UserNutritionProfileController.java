@@ -1,11 +1,14 @@
 package team.foodlog.backend.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +39,42 @@ import team.foodlog.backend.service.nutrition.profile.UserNutritionProfileServic
 public class UserNutritionProfileController {
 
     private final UserNutritionProfileService userNutritionProfileService;
+
+    @Operation(
+            summary = "Get nutrition profile",
+            description = """
+                    Returns the authenticated user's nutrition profile, including physical
+                    characteristics and fitness preferences. A default profile is created
+                    automatically during registration.
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Nutrition profile retrieved successfully.",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = UserNutritionProfileResponseDto.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer JWT access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No nutrition profile exists for the authenticated user."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while retrieving the nutrition profile."
+            )
+    })
+    @GetMapping
+    public UserNutritionProfileResponseDto getProfile() {
+        return userNutritionProfileService.getProfile();
+    }
 
     @Operation(
             summary = "Update nutrition profile",

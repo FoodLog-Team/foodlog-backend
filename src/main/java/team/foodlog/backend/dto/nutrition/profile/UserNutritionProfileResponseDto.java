@@ -9,7 +9,7 @@ import team.foodlog.backend.model.enums.WeightGoal;
 
 @Schema(
         description = "Response containing the user's nutrition profile data. "
-                + "Returned when creating or updating a nutrition profile."
+                + "Returned when retrieving or updating a nutrition profile."
 )
 public record UserNutritionProfileResponseDto(
 
