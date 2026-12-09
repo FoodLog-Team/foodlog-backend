@@ -1,12 +1,9 @@
 spring:
-  web:
-    locale: en
-    locale-resolver: fixed
-
   datasource:
     url: jdbc:tc:postgresql:17:///foodlog
     username: test
     password: test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
 
 jwt:
   secret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
@@ -29,12 +26,17 @@ storage:
 groq:
   apiKey: "groq-test-api-key"
   baseUrl: https://api.groq.com/openai/v1
-  model: ${GROQ_MODEL}
+  model: ${GROQ_MODEL:qwen/qwen3.8-27b}
   reasoning-effort: ${GROQ_REASONING_EFFORT:medium}
   max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS:3072}
   temperature: ${GROQ_TEMPERATURE:0.7}
   top-p: ${GROQ_TOP_P:0.90}
 
 usda:
-  api-key: "usda-test-api-key"
+  api-key: "DEMO_KEY"
   base-url: https://api.nal.usda.gov/fdc/v1
+
+logging:
+  level:
+    team.foodlog.backend: DEBUG
+    org.hibernate.SQL: DEBUG

@@ -1,0 +1,16 @@
+spring:
+
+  jpa:
+    show-sql: false
+
+storage:
+  meal-photos-directory: ${MEAL_PHOTOS_DIRECTORY}
+
+logging:
+  level:
+    root: WARN
+    team.foodlog.backend: INFO
+
+springdoc:
+  swagger-ui:
+    enabled: false
