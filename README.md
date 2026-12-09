@@ -11,7 +11,7 @@ a user's profile.
 
 -   User registration and authentication with JWT access tokens and
     refresh tokens.
--   Meal creation with one or two photos.
+-   Meal creation with two photos.
 -   AI-powered food recognition through Groq.
 -   Food nutrition lookup through USDA FoodData Central.
 -   Manual food item addition by name and weight.
@@ -64,21 +64,25 @@ cd foodlog-backend
 
 ### 2. Configure environment variables
 
-Create a `.env` file in the project root:
+Copy the provided environment template:
 
 ``` bash
 cp .env.example .env
 ```
 
-Fill in the required values:
+Set the database credentials and API keys in `.env`. The remaining values below match
+the defaults in `.env.example` and can be adjusted as needed:
 
 ``` dotenv
+# Runtime profile (`dev` is the default)
+SPRING_PROFILE=dev
+
 # PostgreSQL
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=postgres
 POSTGRES_DB=foodlog
+POSTGRES_LOCAL_PORT=5432
 POSTGRES_DOCKER_PORT=5432
-POSTGRES_PORT=5432
 
 # Application
 SPRING_LOCAL_PORT=8080
@@ -87,6 +91,10 @@ SPRING_DOCKER_PORT=8080
 # Groq
 GROQ_API_KEY=your-groq-api-key
 GROQ_MODEL=qwen/qwen3.8-27b
+GROQ_REASONING_EFFORT=medium
+GROQ_MAX_COMPLETION_TOKENS=3072
+GROQ_TEMPERATURE=0.7
+GROQ_TOP_P=0.90
 
 # USDA FoodData Central
 USDA_API_KEY=your-usda-api-key
@@ -110,7 +118,9 @@ MEAL_PHOTOS_DIRECTORY=./uploads
 Base64-encoded secret.
 
 Set `REFRESH_TOKEN_COOKIE_SECURE=true` when running behind HTTPS. For
-local development over HTTP, use `false`.
+local development over HTTP, set it to `false` so browsers send the refresh-token cookie.
+Generate a strong Base64-encoded `JWT_SECRET` (for example, with
+`openssl rand -base64 32`).
 
 ### 3. Start the application
 
@@ -155,6 +165,8 @@ Interactive API documentation is available through Swagger UI:
 http://localhost:8080/api/swagger-ui/index.html
 ```
 
+Swagger UI is enabled by the default `dev` profile and disabled in the `prod` profile.
+
 The OpenAPI specification is available at:
 
 ``` text
@@ -167,25 +179,19 @@ All endpoints use the `/api` context path.
 
 ### Authentication
 
-  -----------------------------------------------------------------------
-  Method             Endpoint               Description
-  ------------------ ---------------------- -----------------------------
-  `POST`             `/auth/register`       Register a user
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/auth/register` | Register and authenticate a user. |
+| `POST` | `/auth/login` | Authenticate a user. |
+| `POST` | `/auth/refresh` | Rotate the refresh token and issue a new token pair. |
+| `POST` | `/auth/logout` | Revoke the refresh token from the current session. |
+| `POST` | `/auth/logout-all` | Revoke all refresh tokens for the authenticated user. |
+| `DELETE` | `/auth/delete-account` | Permanently delete the authenticated user's account and associated data. |
+| `GET` | `/auth/email-availability?email=...` | Check whether an email address is available; no authentication is required. |
 
-  `POST`             `/auth/login`          Authenticate a user
-
-  `POST`             `/auth/refresh`        Rotate the refresh token and
-                                            issue a new access token
-
-  `POST`             `/auth/logout`         Revoke the current refresh
-                                            token
-
-  `POST`             `/auth/logout-all`     Revoke all refresh tokens for
-                                            the authenticated user
-  -----------------------------------------------------------------------
-
-Registration and login return a JWT access token in the response body
-and set the refresh token in an HttpOnly cookie.
+Registration and login return the access and refresh tokens in the response body;
+the refresh token is also set in an HttpOnly cookie. The refresh endpoint reads that
+cookie, rotates the token, and sets the new cookie.
 
 Use the access token in the `Authorization` header for protected
 endpoints:
@@ -194,45 +200,34 @@ endpoints:
 Authorization: Bearer <access-token>
 ```
 
-The refresh endpoint reads the refresh token from the cookie and sets a
-rotated token in the response cookie.
-
 ### Meals
 
-  -------------------------------------------------------------------------
-  Method             Endpoint                 Description
-  ------------------ ------------------------ -----------------------------
-  `POST`             `/meals`                 Create a meal entry and start
-                                              photo recognition
-
-  `GET`              `/meals/{mealEntryId}`   Get a meal entry with its
-                                              items and nutrition totals
-
-  `POST`             `/meals/products`        Add a food item to an
-                                              existing meal entry
-  -------------------------------------------------------------------------
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/meals` | Create a meal entry and start asynchronous photo recognition. |
+| `GET` | `/meals/{mealEntryId}` | Get a meal entry, processing state, items, and nutrition totals. |
+| `DELETE` | `/meals/{mealEntryId}` | Delete a meal entry and its photos/items. |
+| `POST` | `/meals/{mealEntryId}/products` | Add a product manually and start nutrition lookup. |
+| `PUT` | `/meals/{mealEntryId}/products/{productId}/name` | Update a product name and restart nutrition lookup. |
+| `PUT` | `/meals/{mealEntryId}/products/{productId}/weight` | Update a product's weight. |
+| `PATCH` | `/meals/{mealEntryId}/products/{productId}/nutrition` | Update one or more nutrition values per 100 g. |
+| `DELETE` | `/meals/{mealEntryId}/products/{productId}` | Delete a product. |
 
 `POST /meals` uses `multipart/form-data`:
 
-  -----------------------------------------------------------------------
-  Field         Type        Required            Description
-  ------------- ----------- ------------------- -------------------------
-  `photo1`      File        Yes                 Primary meal photo
-
-  `photo2`      File        No                  Additional meal photo
-
-  `plateSize`   String      No                  Plate size: `SMALL`,
-                                                `MEDIUM`, or `LARGE`
-  -----------------------------------------------------------------------
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `photo1` | File | Yes | Primary meal photo. JPEG, PNG, or WEBP; max 10 MB. |
+| `photo2` | File | Yes | Second view of the same meal. JPEG, PNG, or WEBP; max 10 MB. |
+| `plateSize` | String | No | `SMALL`, `MEDIUM`, or `LARGE`; defaults to `MEDIUM`. |
 
 The endpoint returns `202 Accepted` with the newly created meal entry ID
 and its initial processing status.
 
-`POST /meals/products` accepts a JSON body:
+`POST /meals/{mealEntryId}/products` accepts a JSON body:
 
 ``` json
 {
-  "mealEntryId": 1,
   "name": "Whole wheat bread",
   "weight": 100
 }
@@ -243,15 +238,10 @@ retrieve the current processing status and results.
 
 ### Nutrition Profile
 
-  -----------------------------------------------------------------------
-  Method             Endpoint               Description
-  ------------------ ---------------------- -----------------------------
-  `POST`             `/nutrition-profile`   Create the authenticated
-                                            user's nutrition profile
-
-  `PATCH`            `/nutrition-profile`   Partially update the
-                                            nutrition profile
-  -----------------------------------------------------------------------
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/nutrition-profile` | Get the authenticated user's profile. |
+| `PATCH` | `/nutrition-profile` | Partially update the authenticated user's profile. |
 
 The profile contains:
 
@@ -262,24 +252,29 @@ The profile contains:
 -   Activity level
 -   Weight goal
 
-A nutrition profile is required for recommended nutrition target
-calculations. Creating a profile also initializes recommended nutrition
-targets.
+A profile is created automatically during registration, together with the initial
+recommended nutrition target. Use the access token in the `Authorization` header to
+read or update it. For `PATCH`, only supplied fields are changed; omitted fields retain
+their existing values. Date of birth must represent an adult (18 or older), height must
+be 120–230 cm, and weight must be 30–300 kg. Updating the profile synchronizes the
+recommended target while the target mode is `RECOMMENDED`.
+
+Example partial update:
+
+``` json
+{
+  "weight": 68.0,
+  "activityLevel": "VERY_ACTIVE"
+}
+```
 
 ### Nutrition Target
 
-  --------------------------------------------------------------------------------------
-  Method             Endpoint                              Description
-  ------------------ ------------------------------------- -----------------------------
-  `POST`             `/nutrition-target/recommendations`   Calculate and save
-                                                           recommended daily targets
-
-  `GET`              `/nutrition-target`                   Get the currently saved
-                                                           nutrition targets
-
-  `PUT`              `/nutrition-target/custom`            Save custom daily nutrition
-                                                           targets
-  --------------------------------------------------------------------------------------
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/nutrition-target/recommendations` | Calculate and save recommended daily targets. |
+| `GET` | `/nutrition-target` | Get the currently saved target. |
+| `PUT` | `/nutrition-target/custom` | Save custom daily nutrition targets. |
 
 Recommended targets use the selected BMR formula and calculation
 strategy. The currently supported options are:

@@ -56,7 +56,7 @@ public class MealController {
     @Operation(
             summary = "Create meal entry",
             description = """
-                    Creates a meal entry from one or two photos. Food recognition and nutrition
+                    Creates a meal entry from two photos. Food recognition and nutrition
                     lookup run asynchronously. Use the returned ID to poll
                     GET /meals/{mealEntryId} for the processing status and results.
                     """
