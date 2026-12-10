@@ -3,6 +3,8 @@ package team.foodlog.backend.service.meal;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -90,29 +92,25 @@ public class MealEntryService {
         Long userId = userIdSupplier.get();
 
         MealEntry mealEntry = findMealEntry(mealEntryId, userId);
-        List<MealEntryItemResponseDto> items = mealEntryItemRepository
-                .findAllByMealEntryId(mealEntryId)
-                .stream()
-                .map(mealEntryItemMapper::toResponse)
-                .toList();
+        return constructResponseDto(mealEntry);
+    }
 
-        BigDecimal totalGrams = items.stream()
-                .map(MealEntryItemResponseDto::grams)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    @Transactional(readOnly = true)
+    public List<MealEntryResponseDto> getByDate(LocalDate date) {
+        Long userId = userIdSupplier.get();
+        ZoneId zone = clock.getZone();
 
-        List<NutritionInfo> nutritions = items.stream()
-                .filter(item -> item.status() == MealItemFetchingStatus.COMPLETED)
-                .map(MealEntryItemResponseDto::total)
-                .toList();
+        Instant from = date.atStartOfDay(zone).toInstant();
+        Instant until = date.plusDays(1).atStartOfDay(zone).toInstant();
 
-        return new MealEntryResponseDto(
-                mealEntryId, mealEntry.getAnalysisStatus(),
-                mealEntry.getProcessingError(),
-                totalGrams,
-                mealEntry.getAiConfidence(),
-                NutritionCalculator.calculateTotal(nutritions),
-                items
+        List<MealEntry> mealEntries = mealEntryRepository.findByUserIdAndDateRange(
+                userId, from, until
         );
+
+        return mealEntries.stream()
+                .map(this::constructResponseDto)
+                .toList()
+                .reversed();
     }
 
     @Transactional
@@ -198,4 +196,32 @@ public class MealEntryService {
         }
     }
 
+    private MealEntryResponseDto constructResponseDto(MealEntry mealEntry) {
+        Long mealEntryId = mealEntry.getId();
+
+        List<MealEntryItemResponseDto> items = mealEntryItemRepository
+                .findAllByMealEntryId(mealEntryId)
+                .stream()
+                .map(mealEntryItemMapper::toResponse)
+                .toList();
+
+        BigDecimal totalGrams = items.stream()
+                .map(MealEntryItemResponseDto::grams)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<NutritionInfo> nutritions = items.stream()
+                .filter(item -> item.status() == MealItemFetchingStatus.COMPLETED)
+                .map(MealEntryItemResponseDto::total)
+                .toList();
+
+        return new MealEntryResponseDto(
+                mealEntryId, mealEntry.getAnalysisStatus(),
+                mealEntry.getProcessingError(),
+                totalGrams,
+                mealEntry.getAiConfidence(),
+                NutritionCalculator.calculateTotal(nutritions),
+                items
+        );
+
+    }
 }

@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -163,6 +165,11 @@ public class MealController {
             @PathVariable Long mealEntryId
     ) {
         return mealEntryService.getById(mealEntryId);
+    }
+
+    @GetMapping
+    public List<MealEntryResponseDto> getEntryByDate(@RequestParam LocalDate date) {
+        return mealEntryService.getByDate(date);
     }
 
     @Operation(
