@@ -214,8 +214,8 @@ public class MealEntryService {
                 .toList();
 
         return new MealEntryResponseDto(
-                mealEntryId, mealEntry.getAnalysisStatus(),
-                mealEntry.getProcessingError(),
+                mealEntryId, mealEntry.getCreatedAt(),
+                mealEntry.getAnalysisStatus(), mealEntry.getProcessingError(),
                 totalGrams,
                 mealEntry.getAiConfidence(),
                 NutritionCalculator.calculateTotal(nutritions),

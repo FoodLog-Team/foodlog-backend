@@ -2,6 +2,7 @@ package team.foodlog.backend.dto.meal;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import team.foodlog.backend.model.enums.AiConfidence;
 import team.foodlog.backend.model.enums.MealAnalysisStatus;
@@ -18,6 +19,12 @@ public record MealEntryResponseDto(
 
         @Schema(description = "ID of the meal entry.", example = "1")
         Long id,
+
+        @Schema(
+                description = "Timestamp of meal entry creation",
+                example = "2026-12-10T02:31:24.630028841Z"
+        )
+        Instant createdAt,
 
         @Schema(
                 description = """
