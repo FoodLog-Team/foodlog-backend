@@ -2,6 +2,7 @@ package team.foodlog.backend.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -167,8 +168,49 @@ public class MealController {
         return mealEntryService.getById(mealEntryId);
     }
 
+    @Operation(
+            summary = "Get meal entries by date",
+            description = """
+                    Returns the authenticated user's meal entries created on the specified date,
+                    using the server's default time zone. Entries are ordered from oldest to
+                    newest. An empty list is returned when there are no entries for that date.
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Meal entries retrieved successfully.",
+                    content = @Content(
+                            array = @ArraySchema(
+                                    schema = @Schema(
+                                            implementation = MealEntryResponseDto.class
+                                    )
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid date. Expected the ISO format yyyy-MM-dd."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while retrieving meal entries."
+            )
+    })
     @GetMapping
-    public List<MealEntryResponseDto> getEntryByDate(@RequestParam LocalDate date) {
+    public List<MealEntryResponseDto> getEntryByDate(
+            @Parameter(
+                    description = "Date to retrieve meal entries for, in ISO format yyyy-MM-dd.",
+                    example = "2026-12-10",
+                    required = true,
+                    schema = @Schema(type = "string", format = "date")
+            )
+            @RequestParam LocalDate date
+    ) {
         return mealEntryService.getByDate(date);
     }
 

@@ -208,12 +208,19 @@ Authorization: Bearer <access-token>
 | --- | --- | --- |
 | `POST` | `/meals` | Create a meal entry and start asynchronous photo recognition. |
 | `GET` | `/meals/{mealEntryId}` | Get a meal entry, processing state, items, and nutrition totals. |
+| `GET` | `/meals?date=YYYY-MM-DD` | Get the authenticated user's meal entries for a date, newest first. |
 | `DELETE` | `/meals/{mealEntryId}` | Delete a meal entry and its photos/items. |
 | `POST` | `/meals/{mealEntryId}/products` | Add a product manually and start nutrition lookup. |
 | `PUT` | `/meals/{mealEntryId}/products/{productId}/name` | Update a product name and restart nutrition lookup. |
 | `PUT` | `/meals/{mealEntryId}/products/{productId}/weight` | Update a product's weight. |
 | `PATCH` | `/meals/{mealEntryId}/products/{productId}/nutrition` | Update one or more nutrition values per 100 g. |
 | `DELETE` | `/meals/{mealEntryId}/products/{productId}` | Delete a product. |
+
+`GET /meals?date=YYYY-MM-DD` requires an ISO date query parameter and returns an array
+of meal entries for that calendar day in the server's default time zone. If no entries
+exist for the date, the endpoint returns an empty array.
+
+Example: `GET /meals?date=2026-12-10`.
 
 `POST /meals` uses `multipart/form-data`:
 
