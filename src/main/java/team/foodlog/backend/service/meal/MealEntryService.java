@@ -52,15 +52,14 @@ public class MealEntryService {
 
     @Transactional
     public MealEntryCreatedResponseDto create(
-            MultipartFile photo1,
-            MultipartFile photo2,
-            PlateSize plateSize,
-            PlateType plateType
+            MultipartFile photo1, MultipartFile photo2,
+            PlateSize plateSize, PlateType plateType
     ) {
         Long userId = userIdSupplier.get();
 
         MealEntry mealEntry = new MealEntry(userId)
-                    .setPlateSize(plateSize);
+                    .setPlateSize(plateSize)
+                    .setPlateType(plateType);
 
         if (photo1 == null || photo2 == null) {
             throw new InvalidPhotoException("Both photos are required");

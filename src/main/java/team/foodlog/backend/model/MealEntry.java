@@ -21,6 +21,7 @@ import team.foodlog.backend.model.enums.AiConfidence;
 import team.foodlog.backend.model.enums.MealAnalysisStatus;
 import team.foodlog.backend.model.enums.MealEntryProcessingError;
 import team.foodlog.backend.model.enums.PlateSize;
+import team.foodlog.backend.model.enums.PlateType;
 
 @Entity
 @Accessors(chain = true)
@@ -44,6 +45,10 @@ public class MealEntry {
     @Enumerated(EnumType.STRING)
     @Column(name = "plate_size", nullable = false, length = 32)
     private PlateSize plateSize = PlateSize.MEDIUM;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "plate_type", nullable = false, length = 32)
+    private PlateType plateType = PlateType.DINNER_PLATE;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "analysis_status", nullable = false, length = 32)
