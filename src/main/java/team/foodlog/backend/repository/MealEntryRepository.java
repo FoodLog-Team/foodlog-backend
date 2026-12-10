@@ -51,4 +51,10 @@ public interface MealEntryRepository extends JpaRepository<MealEntry, Long> {
             MealAnalysisStatus status, Instant changedAt
     );
 
+    @Query(value = """
+            SELECT me FROM MealEntry me
+            WHERE me.userId = :userId
+              AND me.createdAt >= :from AND me.createdAt < :until
+            """)
+    List<MealEntry> findByUserIdAndDateRange(Long userId, Instant from, Instant until);
 }
