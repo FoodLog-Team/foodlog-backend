@@ -208,7 +208,7 @@ Authorization: Bearer <access-token>
 | --- | --- | --- |
 | `POST` | `/meals` | Create a meal entry and start asynchronous photo recognition. |
 | `GET` | `/meals/{mealEntryId}` | Get a meal entry, processing state, items, and nutrition totals. |
-| `GET` | `/meals?date=YYYY-MM-DD` | Get the authenticated user's meal entries for a date, newest first. |
+| `GET` | `/meals?date=YYYY-MM-DD` | Get the authenticated user's meal entries for a date, oldest first. |
 | `DELETE` | `/meals/{mealEntryId}` | Delete a meal entry and its photos/items. |
 | `POST` | `/meals/{mealEntryId}/products` | Add a product manually and start nutrition lookup. |
 | `PUT` | `/meals/{mealEntryId}/products/{productId}/name` | Update a product name and restart nutrition lookup. |
