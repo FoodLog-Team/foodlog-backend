@@ -196,8 +196,9 @@ Registration and login return the access and refresh tokens in the response body
 the refresh token is also set in an HttpOnly cookie. The refresh endpoint reads that
 cookie, rotates the token, and sets the new cookie.
 
-Registration requires a `timezone` field containing a valid IANA time-zone ID, such as
-`Europe/Moscow`. `PUT /auth/timezone` accepts the new time zone as a query parameter:
+Registration requires a `timezone` field containing a time-zone ID supported by Java,
+such as the region ID `Europe/Moscow` or the fixed offset `+03:00`.
+`PUT /auth/timezone` accepts the new time zone as a query parameter:
 
 ``` http
 PUT /api/auth/timezone?timezone=Europe%2FMoscow

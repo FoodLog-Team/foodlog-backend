@@ -72,7 +72,8 @@ public class AuthenticationController {
                     - Password must contain at least one lowercase letter.
                     - Password must contain at least one special character.
                     - Password must contain at least one digit.
-                    - Time zone must be a valid IANA time-zone ID.
+                    - Time zone must be a time-zone ID supported by Java, such as
+                      `Europe/Moscow` or `+03:00`.
                     
                     Successful registration:
                     - Creates a new user account.
@@ -97,7 +98,8 @@ public class AuthenticationController {
                             Invalid registration data. Email, password, or time zone does not
                             satisfy validation requirements. Verify email format, password
                             requirements (8-32 characters, uppercase, lowercase, digit, special
-                            character), and a valid IANA time-zone ID.
+                            character), and a time-zone ID supported by Java, such as
+                            `Europe/Moscow` or `+03:00`.
                             """
             ),
             @ApiResponse(
@@ -449,7 +451,8 @@ public class AuthenticationController {
     @Operation(
             summary = "Update user time zone",
             description = """
-                    Updates the authenticated user's time zone using a valid IANA time-zone ID.
+                    Updates the authenticated user's time zone using a time-zone ID supported
+                    by Java, such as the region ID `Europe/Moscow` or fixed offset `+03:00`.
                     The selected time zone is used to calculate calendar-day ranges for meal
                     entries and daily nutrition queries. Provide `timezone` as a query parameter.
 
@@ -468,6 +471,13 @@ public class AuthenticationController {
             @ApiResponse(
                     responseCode = "401",
                     description = "Unauthorized. A valid Bearer JWT access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while updating the user time zone.",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponse.class)
+                    )
             )
     })
     @PutMapping("/timezone")

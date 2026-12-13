@@ -9,11 +9,18 @@ import team.foodlog.backend.model.MealEntryPhoto;
 @Repository
 public interface MealEntryPhotoRepository extends JpaRepository<MealEntryPhoto, Long> {
 
-    @Query("""
+    @Query(value = """
             SELECT mep.storageKey
             FROM MealEntryPhoto mep
             WHERE mep.mealEntry.userId = :userId
             """)
     List<String> findPathsByUserId(Long userId);
 
+    @Query(value = """
+            SELECT mep.storageKey
+            FROM MealEntryPhoto mep
+            WHERE mep.mealEntry.id = :mealEntryId
+              AND mep.mealEntry.userId = :userId
+            """)
+    List<String> findPathsByUserIdAndMealEntryId(Long userId, Long mealEntryId);
 }

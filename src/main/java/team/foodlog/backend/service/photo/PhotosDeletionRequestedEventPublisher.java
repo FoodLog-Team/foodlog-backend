@@ -21,4 +21,14 @@ public class PhotosDeletionRequestedEventPublisher {
         );
     }
 
+    public void publish(Long userId, Long mealEntryId) {
+        eventPublisher.publishEvent(
+                new PhotosDeletionRequestedEvent(
+                        mealEntryPhotoRepository.findPathsByUserIdAndMealEntryId(
+                                userId, mealEntryId
+                        )
+                )
+        );
+    }
+
 }

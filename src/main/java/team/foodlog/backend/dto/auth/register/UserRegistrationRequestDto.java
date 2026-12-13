@@ -57,7 +57,7 @@ public record UserRegistrationRequestDto(
         String confirmPassword,
 
         @Schema(
-                description = "User's IANA time-zone ID.",
+                description = "Java-supported time-zone ID, e.g. Europe/Moscow or +03:00.",
                 example = "Europe/Moscow",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
