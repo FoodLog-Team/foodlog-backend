@@ -1,5 +1,7 @@
 package team.foodlog.backend.security.jwt;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,6 +18,7 @@ import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 import team.foodlog.backend.dto.auth.token.RefreshTokenDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.EmailAlreadyRegisteredException;
+import team.foodlog.backend.exception.InvalidTimezoneException;
 import team.foodlog.backend.exception.RevokedRefreshTokenUsageException;
 import team.foodlog.backend.model.User;
 import team.foodlog.backend.repository.UserRepository;
@@ -43,6 +46,7 @@ public class AuthenticationService {
     @Transactional
     public TokenPairDto register(UserRegistrationRequestDto requestDto) {
         String email = normalizeEmail(requestDto.email());
+        ZoneId zone = parseTimezone(requestDto.timezone());
 
         if (userRepository.existsByEmail(email)) {
             throw new EmailAlreadyRegisteredException(
@@ -51,7 +55,8 @@ public class AuthenticationService {
 
         User user = new User(
                 email,
-                passwordEncoder.encode(requestDto.password())
+                passwordEncoder.encode(requestDto.password()),
+                zone.getId()
         );
 
         userRepository.saveAndFlush(user);
@@ -122,5 +127,13 @@ public class AuthenticationService {
 
     private String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private ZoneId parseTimezone(String timezone) {
+        try {
+            return ZoneId.of(timezone);
+        } catch (DateTimeException e) {
+            throw new InvalidTimezoneException("Invalid timezone: " + timezone);
+        }
     }
 }
