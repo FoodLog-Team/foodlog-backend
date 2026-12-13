@@ -32,6 +32,7 @@ import team.foodlog.backend.service.meal.recognition.FoodRecognitionRequestedEve
 import team.foodlog.backend.service.meal.recognition.FoodRecognitionRequestedEventPublisher;
 import team.foodlog.backend.service.nutrition.NutritionCalculator;
 import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
+import team.foodlog.backend.service.photo.PhotosDeletionRequestedEventPublisher;
 
 @Service
 @RequiredArgsConstructor
@@ -43,7 +44,9 @@ public class MealEntryService {
 
     private final AuthenticatedUserIdSupplier userIdSupplier;
 
-    private final FoodRecognitionRequestedEventPublisher eventPublisher;
+    private final FoodRecognitionRequestedEventPublisher recognitionEventPublisher;
+
+    private final PhotosDeletionRequestedEventPublisher photosDeletionEventPublisher;
 
     private final MealEntryItemRepository mealEntryItemRepository;
 
@@ -73,7 +76,7 @@ public class MealEntryService {
                 mealEntryPhotoService.save(mealEntry, photo1, MealEntryPhotoSlot.PRIMARY),
                 mealEntryPhotoService.save(mealEntry, photo2, MealEntryPhotoSlot.SECONDARY));
 
-        eventPublisher.publish(
+        recognitionEventPublisher.publish(
                 new FoodRecognitionRequestedEvent(
                         mealEntry.getId(), userId,
                         photoIds, plateSize, plateType));
@@ -164,6 +167,8 @@ public class MealEntryService {
         if (!mealEntryRepository.existsByIdAndUserId(mealEntryId, userIdSupplier.get())) {
             throw new EntityNotFoundException("Meal entry was not found");
         }
+
+        photosDeletionEventPublisher.publish(userIdSupplier.get(), mealEntryId);
 
         mealEntryRepository.deleteById(mealEntryId);
     }

@@ -1,4 +1,4 @@
-package team.foodlog.backend.security.common;
+package team.foodlog.backend.service.photo;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

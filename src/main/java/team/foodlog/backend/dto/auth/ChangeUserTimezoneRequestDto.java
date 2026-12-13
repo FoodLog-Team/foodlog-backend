@@ -9,7 +9,10 @@ import jakarta.validation.constraints.NotBlank;
 public record ChangeUserTimezoneRequestDto(
 
         @Schema(
-                description = "Valid IANA time-zone ID used for the user's calendar-day queries.",
+                description = """
+                        Java-supported time-zone ID used for calendar-day queries, such as
+                        `Europe/Moscow` or `+03:00`.
+                        """,
                 example = "Europe/Moscow",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )

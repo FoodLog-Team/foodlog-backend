@@ -1,4 +1,4 @@
-package team.foodlog.backend.security.common;
+package team.foodlog.backend.service.photo;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -15,7 +15,19 @@ public class PhotosDeletionRequestedEventPublisher {
 
     public void publish(Long userId) {
         eventPublisher.publishEvent(
-                mealEntryPhotoRepository.findPathsByUserId(userId)
+                new PhotosDeletionRequestedEvent(
+                        mealEntryPhotoRepository.findPathsByUserId(userId)
+                )
+        );
+    }
+
+    public void publish(Long userId, Long mealEntryId) {
+        eventPublisher.publishEvent(
+                new PhotosDeletionRequestedEvent(
+                        mealEntryPhotoRepository.findPathsByUserIdAndMealEntryId(
+                                userId, mealEntryId
+                        )
+                )
         );
     }
 
