@@ -14,7 +14,8 @@ import team.foodlog.backend.dto.auth.login.StrongPassword;
                 {
                     "email": "newuser@example.com",
                     "password": "SecureP@ss1",
-                    "confirmPassword": "SecureP@ss1"
+                    "confirmPassword": "SecureP@ss1",
+                    "timezone": "Europe/Moscow"
                 }"""
 )
 public record UserRegistrationRequestDto(
@@ -55,6 +56,11 @@ public record UserRegistrationRequestDto(
         @Length(min = 8, max = 32)
         String confirmPassword,
 
+        @Schema(
+                description = "User's IANA time-zone ID.",
+                example = "Europe/Moscow",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotBlank
         String timezone
 

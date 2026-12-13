@@ -172,7 +172,7 @@ public class MealController {
             summary = "Get meal entries by date",
             description = """
                     Returns the authenticated user's meal entries created on the specified date,
-                    using the server's default time zone. Entries are ordered from oldest to
+                    using the authenticated user's time zone. Entries are ordered from oldest to
                     newest. An empty list is returned when there are no entries for that date.
                     """
     )
