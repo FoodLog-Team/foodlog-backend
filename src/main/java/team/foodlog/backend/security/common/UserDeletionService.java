@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import team.foodlog.backend.repository.UserRepository;
 import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.security.refresh.RefreshTokenService;
+import team.foodlog.backend.service.photo.PhotosDeletionRequestedEventPublisher;
 
 @Component
 @RequiredArgsConstructor
