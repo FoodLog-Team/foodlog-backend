@@ -15,7 +15,9 @@ public class PhotosDeletionRequestedEventPublisher {
 
     public void publish(Long userId) {
         eventPublisher.publishEvent(
-                mealEntryPhotoRepository.findPathsByUserId(userId)
+                new PhotosDeletionRequestedEvent(
+                        mealEntryPhotoRepository.findPathsByUserId(userId)
+                )
         );
     }
 
