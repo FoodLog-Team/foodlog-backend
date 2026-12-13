@@ -38,6 +38,10 @@ public class User {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @NonNull
+    @Column(name = "timezone", nullable = false)
+    private String timezone;
+
     @CreationTimestamp
     @Setter(AccessLevel.NONE)
     @Column(name = "created_at", nullable = false)
