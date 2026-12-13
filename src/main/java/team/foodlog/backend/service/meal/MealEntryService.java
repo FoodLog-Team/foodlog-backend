@@ -53,13 +53,12 @@ public class MealEntryService {
     @Transactional
     public MealEntryCreatedResponseDto create(
             MultipartFile photo1, MultipartFile photo2,
-            PlateSize plateSize, PlateType plateType
-    ) {
+            PlateSize plateSize, PlateType plateType) {
         Long userId = userIdSupplier.get();
 
         MealEntry mealEntry = new MealEntry(userId)
-                    .setPlateSize(plateSize)
-                    .setPlateType(plateType);
+                .setPlateSize(plateSize)
+                .setPlateType(plateType);
 
         if (photo1 == null || photo2 == null) {
             throw new InvalidPhotoException("Both photos are required");
@@ -69,21 +68,17 @@ public class MealEntryService {
 
         List<Long> photoIds = List.of(
                 mealEntryPhotoService.save(mealEntry, photo1, MealEntryPhotoSlot.PRIMARY),
-                mealEntryPhotoService.save(mealEntry, photo2, MealEntryPhotoSlot.SECONDARY)
-        );
+                mealEntryPhotoService.save(mealEntry, photo2, MealEntryPhotoSlot.SECONDARY));
 
         eventPublisher.publish(
                 new FoodRecognitionRequestedEvent(
                         mealEntry.getId(), userId,
-                        photoIds, plateSize, plateType
-                )
-        );
+                        photoIds, plateSize, plateType));
 
         return new MealEntryCreatedResponseDto(
                 mealEntry.getId(),
                 MealAnalysisStatus.PENDING,
-                mealEntry.getCreatedAt()
-        );
+                mealEntry.getCreatedAt());
     }
 
     @Transactional(readOnly = true)
@@ -103,8 +98,7 @@ public class MealEntryService {
         Instant until = date.plusDays(1).atStartOfDay(zone).toInstant();
 
         List<MealEntry> mealEntries = mealEntryRepository.findByUserIdAndDateRange(
-                userId, from, until
-        );
+                userId, from, until);
 
         return mealEntries.stream()
                 .map(this::constructResponseDto)
@@ -154,7 +148,7 @@ public class MealEntryService {
 
         if (error == MealEntryProcessingError.NUTRITION_FETCHING_FAILED
                 && mealEntryItemRepository.existsByMealEntryIdAndStatus(
-                id, MealItemFetchingStatus.FAILED)) {
+                        id, MealItemFetchingStatus.FAILED)) {
             return;
         }
 
@@ -178,14 +172,12 @@ public class MealEntryService {
 
     public MealEntry findMealEntryForUpdate(Long id, Long userId) {
         return mealEntryRepository.findForUserForUpdate(id, userId).orElseThrow(
-                () -> new EntityNotFoundException("Meal entry was not found")
-        );
+                () -> new EntityNotFoundException("Meal entry was not found"));
     }
 
     private MealEntry findMealEntry(Long id, Long userId) {
         return mealEntryRepository.findForUser(id, userId).orElseThrow(
-                () -> new EntityNotFoundException("Meal entry was not found")
-        );
+                () -> new EntityNotFoundException("Meal entry was not found"));
     }
 
     private void updateStatus(MealEntry mealEntry, MealAnalysisStatus status) {
@@ -219,8 +211,7 @@ public class MealEntryService {
                 totalGrams,
                 mealEntry.getAiConfidence(),
                 NutritionCalculator.calculateTotal(nutritions),
-                items
-        );
+                items);
 
     }
 }
