@@ -53,7 +53,11 @@ public record UserRegistrationRequestDto(
         )
         @NotBlank
         @Length(min = 8, max = 32)
-        String confirmPassword
+        String confirmPassword,
+
+        @NotBlank
+        String timezone
+
 ) {
 
     @AssertTrue(message = "Passwords do not match")

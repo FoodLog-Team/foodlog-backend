@@ -27,6 +27,7 @@ import team.foodlog.backend.model.enums.PlateType;
 import team.foodlog.backend.repository.MealEntryItemRepository;
 import team.foodlog.backend.repository.MealEntryRepository;
 import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
+import team.foodlog.backend.security.jwt.AuthenticatedUserTimezoneProvider;
 import team.foodlog.backend.service.meal.recognition.FoodRecognitionRequestedEvent;
 import team.foodlog.backend.service.meal.recognition.FoodRecognitionRequestedEventPublisher;
 import team.foodlog.backend.service.nutrition.NutritionCalculator;
@@ -47,6 +48,8 @@ public class MealEntryService {
     private final MealEntryItemRepository mealEntryItemRepository;
 
     private final MealEntryItemMapper mealEntryItemMapper;
+
+    private final AuthenticatedUserTimezoneProvider userTimezoneProvider;
 
     private final Clock clock;
 
@@ -92,7 +95,7 @@ public class MealEntryService {
     @Transactional(readOnly = true)
     public List<MealEntryResponseDto> getByDate(LocalDate date) {
         Long userId = userIdSupplier.get();
-        ZoneId zone = clock.getZone();
+        ZoneId zone = userTimezoneProvider.get();
 
         Instant from = date.atStartOfDay(zone).toInstant();
         Instant until = date.plusDays(1).atStartOfDay(zone).toInstant();

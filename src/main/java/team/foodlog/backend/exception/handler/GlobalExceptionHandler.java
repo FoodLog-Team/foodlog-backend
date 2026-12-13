@@ -28,6 +28,7 @@ import team.foodlog.backend.exception.EmailAlreadyRegisteredException;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.exception.InvalidMealItemNameException;
 import team.foodlog.backend.exception.InvalidPhotoException;
+import team.foodlog.backend.exception.InvalidTimezoneException;
 import team.foodlog.backend.exception.MealEntryItemNotReadyException;
 import team.foodlog.backend.exception.MealEntryNotReadyException;
 import team.foodlog.backend.exception.PhotoNotFoundException;
@@ -206,6 +207,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         logWarn(message, request, e);
         return buildResponse(HttpStatus.UNAUTHORIZED, message);
+    }
+
+    @ExceptionHandler(InvalidTimezoneException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTimezone(
+            InvalidTimezoneException e, HttpServletRequest request
+    ) {
+        String message = "Invalid timezone";
+
+        logWarn(message, request, e);
+        return buildResponse(HttpStatus.BAD_REQUEST, message);
     }
 
     @Override

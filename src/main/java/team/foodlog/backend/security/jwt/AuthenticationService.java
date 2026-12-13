@@ -1,5 +1,7 @@
 package team.foodlog.backend.security.jwt;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -9,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import team.foodlog.backend.dto.auth.ChangeUserTimezoneRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
@@ -16,6 +19,8 @@ import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 import team.foodlog.backend.dto.auth.token.RefreshTokenDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.EmailAlreadyRegisteredException;
+import team.foodlog.backend.exception.EntityNotFoundException;
+import team.foodlog.backend.exception.InvalidTimezoneException;
 import team.foodlog.backend.exception.RevokedRefreshTokenUsageException;
 import team.foodlog.backend.model.User;
 import team.foodlog.backend.repository.UserRepository;
@@ -43,6 +48,7 @@ public class AuthenticationService {
     @Transactional
     public TokenPairDto register(UserRegistrationRequestDto requestDto) {
         String email = normalizeEmail(requestDto.email());
+        ZoneId zone = parseTimezone(requestDto.timezone());
 
         if (userRepository.existsByEmail(email)) {
             throw new EmailAlreadyRegisteredException(
@@ -51,7 +57,8 @@ public class AuthenticationService {
 
         User user = new User(
                 email,
-                passwordEncoder.encode(requestDto.password())
+                passwordEncoder.encode(requestDto.password()),
+                zone.getId()
         );
 
         userRepository.saveAndFlush(user);
@@ -120,7 +127,25 @@ public class AuthenticationService {
         );
     }
 
+    @Transactional
+    public void changeTimezone(ChangeUserTimezoneRequestDto requestDto) {
+        userRepository.findById(userIdSupplier.get())
+                .orElseThrow(
+                        () -> new EntityNotFoundException("User was not found")
+                )
+                .setTimezone(parseTimezone(requestDto.timezone()).getId());
+    }
+
     private String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
+
+    private ZoneId parseTimezone(String timezone) {
+        try {
+            return ZoneId.of(timezone);
+        } catch (DateTimeException e) {
+            throw new InvalidTimezoneException("Invalid timezone: " + timezone);
+        }
+    }
+
 }
