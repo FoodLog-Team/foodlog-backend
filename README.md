@@ -190,10 +190,21 @@ All endpoints use the `/api` context path.
 | `POST` | `/auth/logout-all` | Revoke all refresh tokens for the authenticated user. |
 | `DELETE` | `/auth/delete-account` | Permanently delete the authenticated user's account and associated data. |
 | `GET` | `/auth/email-availability?email=...` | Check whether an email address is available; no authentication is required. |
+| `PUT` | `/auth/timezone` | Update the authenticated user's time zone. |
 
 Registration and login return the access and refresh tokens in the response body;
 the refresh token is also set in an HttpOnly cookie. The refresh endpoint reads that
 cookie, rotates the token, and sets the new cookie.
+
+Registration requires a `timezone` field containing a valid IANA time-zone ID, such as
+`Europe/Moscow`. `PUT /auth/timezone` accepts the new time zone as a query parameter:
+
+``` http
+PUT /api/auth/timezone?timezone=Europe%2FMoscow
+```
+
+The user's time zone is used to determine calendar-day ranges for meal and nutrition
+queries.
 
 Use the access token in the `Authorization` header for protected
 endpoints:
@@ -217,7 +228,7 @@ Authorization: Bearer <access-token>
 | `DELETE` | `/meals/{mealEntryId}/products/{productId}` | Delete a product. |
 
 `GET /meals?date=YYYY-MM-DD` requires an ISO date query parameter and returns an array
-of meal entries for that calendar day in the server's default time zone. If no entries
+of meal entries for that calendar day in the authenticated user's time zone. If no entries
 exist for the date, the endpoint returns an empty array.
 
 Example: `GET /meals?date=2026-12-10`.
@@ -312,6 +323,16 @@ Custom targets are provided in grams:
 The calorie target is calculated from the macronutrient values using 4
 kcal per gram of carbohydrates, 4 kcal per gram of protein, and 9 kcal
 per gram of fat.
+
+### Daily Nutrition
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/nutrition/daily?date=YYYY-MM-DD` | Get the authenticated user's daily nutrition totals. |
+
+The `date` query parameter must use ISO format (`YYYY-MM-DD`). The date is evaluated
+in the authenticated user's time zone. The response includes the date and totals for
+`kcal`, `carbs`, `protein`, and `fat`.
 
 ## Meal Processing
 
