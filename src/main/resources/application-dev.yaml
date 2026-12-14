@@ -1,6 +1,3 @@
-storage:
-  meal-photos-directory: ./uploads
-
 logging:
   level:
     team.foodlog.backend: DEBUG

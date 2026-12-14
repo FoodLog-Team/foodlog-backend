@@ -1,10 +1,9 @@
 spring:
-
   jpa:
     show-sql: false
 
-storage:
-  meal-photos-directory: ${MEAL_PHOTOS_DIRECTORY}
+photo-storage:
+  provider: CLOUDINARY
 
 logging:
   level:

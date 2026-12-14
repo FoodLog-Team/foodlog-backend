@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
@@ -18,16 +18,24 @@ import team.foodlog.backend.exception.InvalidPhotoException;
 import team.foodlog.backend.exception.PhotoNotFoundException;
 import team.foodlog.backend.exception.PhotoStorageException;
 import team.foodlog.backend.model.enums.PhotoFormat;
+import team.foodlog.backend.properties.PhotoStorageProperties;
 
 @Component
+@ConditionalOnProperty(
+        name = "photo-storage.provider",
+        havingValue = "LOCAL_FILES",
+        matchIfMissing = true
+)
 public class LocalFilePhotoStorage implements PhotoStorage {
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     private final Path rootDirectory;
 
-    public LocalFilePhotoStorage(@Value("${storage.meal-photos-directory}") String directory) {
-        this.rootDirectory = Path.of(directory).toAbsolutePath().normalize();
+    public LocalFilePhotoStorage(PhotoStorageProperties properties) {
+        this.rootDirectory = Path.of(properties.local().directory())
+                .toAbsolutePath()
+                .normalize();
     }
 
     @Override
