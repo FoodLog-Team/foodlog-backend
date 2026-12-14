@@ -10,9 +10,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import team.foodlog.backend.dto.meal.MealEntryCreatedResponseDto;
-import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
-import team.foodlog.backend.dto.meal.MealEntryResponseDto;
+import team.foodlog.backend.dto.meal.entry.MealEntryCreatedResponseDto;
+import team.foodlog.backend.dto.meal.entry.MealEntryResponseDto;
+import team.foodlog.backend.dto.meal.item.MealEntryItemResponseDto;
+import team.foodlog.backend.dto.meal.photo.MealEntryPhotoResponseDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.exception.InvalidPhotoException;
 import team.foodlog.backend.mapper.MealEntryItemMapper;
@@ -72,19 +73,25 @@ public class MealEntryService {
 
         mealEntryRepository.save(mealEntry);
 
-        List<Long> photoIds = List.of(
-                mealEntryPhotoService.save(mealEntry, photo1, MealEntryPhotoSlot.PRIMARY),
-                mealEntryPhotoService.save(mealEntry, photo2, MealEntryPhotoSlot.SECONDARY));
+        Long mealEntryId = mealEntry.getId();
+
+        List<MealEntryPhotoResponseDto> photos = List.of(
+                mealEntryPhotoService.save(mealEntryId, photo1, MealEntryPhotoSlot.PRIMARY),
+                mealEntryPhotoService.save(mealEntryId, photo2, MealEntryPhotoSlot.SECONDARY)
+        );
 
         recognitionEventPublisher.publish(
                 new FoodRecognitionRequestedEvent(
-                        mealEntry.getId(), userId,
-                        photoIds, plateSize, plateType));
+                        mealEntryId, userId,
+                        photos.stream().map(MealEntryPhotoResponseDto::id).toList(),
+                        plateSize, plateType));
 
         return new MealEntryCreatedResponseDto(
-                mealEntry.getId(),
+                mealEntryId,
                 MealAnalysisStatus.PENDING,
-                mealEntry.getCreatedAt());
+                photos,
+                mealEntry.getCreatedAt()
+        );
     }
 
     @Transactional(readOnly = true)
@@ -198,6 +205,12 @@ public class MealEntryService {
     private MealEntryResponseDto constructResponseDto(MealEntry mealEntry) {
         Long mealEntryId = mealEntry.getId();
 
+        List<MealEntryPhotoResponseDto> photos = mealEntryRepository
+                .findPhotoIds(mealEntryId)
+                .stream()
+                .map(id -> mealEntryPhotoService.getById(id, mealEntryId))
+                .toList();
+
         List<MealEntryItemResponseDto> items = mealEntryItemRepository
                 .findAllByMealEntryId(mealEntryId)
                 .stream()
@@ -216,10 +229,12 @@ public class MealEntryService {
         return new MealEntryResponseDto(
                 mealEntryId, mealEntry.getCreatedAt(),
                 mealEntry.getAnalysisStatus(), mealEntry.getProcessingError(),
+                photos,
                 totalGrams,
                 mealEntry.getAiConfidence(),
                 NutritionCalculator.calculateTotal(nutritions),
-                items);
+                items
+        );
 
     }
 }

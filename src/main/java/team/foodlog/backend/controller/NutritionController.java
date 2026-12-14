@@ -25,7 +25,7 @@ import team.foodlog.backend.service.nutrition.NutritionService;
 @RequiredArgsConstructor
 public class NutritionController {
 
-    private final NutritionService nutritionService;
+    private final NutritionService service;
 
     @Operation(
             summary = "Get daily nutrition totals",
@@ -65,7 +65,7 @@ public class NutritionController {
             )
             @RequestParam LocalDate date
     ) {
-        return nutritionService.getDailyNutrition(date);
+        return service.getDailyNutrition(date);
     }
 
 }

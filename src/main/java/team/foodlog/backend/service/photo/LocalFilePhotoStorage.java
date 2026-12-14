@@ -3,6 +3,7 @@ package team.foodlog.backend.service.photo;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,12 +11,9 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import team.foodlog.backend.exception.InvalidPhotoException;
-import team.foodlog.backend.exception.PhotoNotFoundException;
 import team.foodlog.backend.exception.PhotoStorageException;
 import team.foodlog.backend.model.enums.PhotoFormat;
 import team.foodlog.backend.properties.PhotoStorageProperties;
@@ -39,7 +37,7 @@ public class LocalFilePhotoStorage implements PhotoStorage {
     }
 
     @Override
-    public String store(MultipartFile file, Long mealEntryId, PhotoFormat format) {
+    public StoredPhoto store(MultipartFile file, Long mealEntryId, PhotoFormat format) {
         if (file.isEmpty() || file.getSize() > MAX_FILE_SIZE) {
             throw new InvalidPhotoException("Invalid photo size");
         }
@@ -86,7 +84,9 @@ public class LocalFilePhotoStorage implements PhotoStorage {
                 Files.move(temp, target);
             }
 
-            return storageKey;
+            return new StoredPhoto(
+                    storageKey, this.getUrl(storageKey)
+            );
 
         } catch (IOException e) {
             if (temp != null) {
@@ -102,14 +102,22 @@ public class LocalFilePhotoStorage implements PhotoStorage {
     }
 
     @Override
-    public Resource get(String storageKey) {
+    public String getUrl(String storageKey) {
+        return null;
+    }
+
+    @Override
+    public PhotoContent getContent(String storageKey) {
         Path path = resolve(storageKey);
 
-        if (!Files.isRegularFile(path)) {
-            throw new PhotoNotFoundException("Stored photo does no exist");
+        try {
+            return new PhotoContent.Binary(
+                    Files.readAllBytes(path),
+                    Files.probeContentType(path)
+            );
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
-
-        return new FileSystemResource(path);
     }
 
     @Override

@@ -7,13 +7,13 @@ import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import team.foodlog.backend.dto.meal.CreateMealEntryItemRequestDto;
-import team.foodlog.backend.dto.meal.MealEntryItemNutritionInfoRequestedResponseDto;
-import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
-import team.foodlog.backend.dto.meal.PersistMealEntryItemCommand;
-import team.foodlog.backend.dto.meal.UpdateMealEntryItemNameRequestDto;
-import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
-import team.foodlog.backend.dto.meal.UpdateMealEntryItemWeightRequestDto;
+import team.foodlog.backend.dto.meal.item.CreateMealEntryItemRequestDto;
+import team.foodlog.backend.dto.meal.item.MealEntryItemNutritionInfoRequestedResponseDto;
+import team.foodlog.backend.dto.meal.item.MealEntryItemResponseDto;
+import team.foodlog.backend.dto.meal.item.PersistMealEntryItemCommand;
+import team.foodlog.backend.dto.meal.item.UpdateMealEntryItemNameRequestDto;
+import team.foodlog.backend.dto.meal.item.UpdateMealEntryItemNutritionRequestDto;
+import team.foodlog.backend.dto.meal.item.UpdateMealEntryItemWeightRequestDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.exception.MealEntryItemNotReadyException;
 import team.foodlog.backend.exception.MealEntryNotReadyException;
@@ -127,6 +127,7 @@ public class MealEntryItemService {
             UpdateMealEntryItemNameRequestDto requestDto
     ) {
         Long userId = userIdSupplier.get();
+        String newName = requestDto.name().strip();
 
         mealEntryService.lockForUpdate(mealEntryId, userId);
 
@@ -134,14 +135,18 @@ public class MealEntryItemService {
                 mealEntryId, mealEntryItemId, userId
         );
 
-        if (mealEntryItem.getName().equalsIgnoreCase(requestDto.name().strip())) {
-            return null;
+        if (mealEntryItem.getName().equalsIgnoreCase(newName)) {
+            return new MealEntryItemNutritionInfoRequestedResponseDto(
+                    mealEntryItemId,
+                    mealEntryItem.getStatus(),
+                    mealEntryItem.getStatusChangedAt()
+            );
         }
 
         mealEntryService.markProcessing(mealEntryId, userId);
 
         eventPublisher.publish(
-                requestDto.name(), mealEntryItem.getGrams(),
+                newName, mealEntryItem.getGrams(),
                 userId, mealEntryId, mealEntryItemId
         );
 

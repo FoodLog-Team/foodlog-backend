@@ -1,7 +1,9 @@
-package team.foodlog.backend.dto.meal;
+package team.foodlog.backend.dto.meal.entry;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.util.List;
+import team.foodlog.backend.dto.meal.photo.MealEntryPhotoResponseDto;
 import team.foodlog.backend.model.enums.MealAnalysisStatus;
 
 @Schema(
@@ -20,6 +22,8 @@ public record MealEntryCreatedResponseDto(
                 example = "PENDING"
         )
         MealAnalysisStatus analysisStatus,
+
+        List<MealEntryPhotoResponseDto> photos,
 
         @Schema(
                 description = "Timestamp when the meal entry was created.",

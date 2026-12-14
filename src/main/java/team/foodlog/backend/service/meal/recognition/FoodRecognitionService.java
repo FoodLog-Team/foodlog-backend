@@ -2,8 +2,6 @@ package team.foodlog.backend.service.meal.recognition;
 
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -20,6 +18,7 @@ import team.foodlog.backend.model.enums.PlateSize;
 import team.foodlog.backend.model.enums.PlateType;
 import team.foodlog.backend.properties.GroqProperties;
 import team.foodlog.backend.service.meal.recognition.enums.RecognitionStatus;
+import team.foodlog.backend.service.photo.PhotoContent;
 import team.foodlog.backend.service.photo.PhotoStorage;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -264,24 +263,24 @@ public class FoodRecognitionService {
     }
 
     private Map<String, Object> toMedia(MealEntryPhoto photo) {
-        try {
-            byte[] bytes = photoStorage.get(photo.getStorageKey())
-                    .getContentAsByteArray();
+        PhotoContent photoContent = photoStorage.getContent(photo.getStorageKey());
 
-            String base64 = Base64.getEncoder()
-                    .encodeToString(bytes);
+        return switch (photoContent) {
+            case PhotoContent.RemoteUrl remoteUrl -> Map.of(
+                    "type", "image_url",
+                    "image_url", Map.of("url", remoteUrl.url().toString())
+            );
 
-            return Map.of(
+            case PhotoContent.Binary binary -> Map.of(
                     "type", "image_url",
                     "image_url", Map.of(
                             "url", "data:"
-                                    + photo.getFormat().getContentType()
+                                    + binary.contentType()
                                     + ";base64,"
-                                    + base64
+                                    + Base64.getEncoder()
+                                            .encodeToString(binary.bytes())
                     )
             );
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        };
     }
 }

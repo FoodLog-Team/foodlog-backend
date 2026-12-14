@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import team.foodlog.backend.dto.meal.PersistMealEntryItemCommand;
+import team.foodlog.backend.dto.meal.item.PersistMealEntryItemCommand;
 import team.foodlog.backend.exception.NutritionInfoNotFoundException;
 import team.foodlog.backend.model.enums.MealEntryProcessingError;
 import team.foodlog.backend.service.meal.MealEntryItemService;

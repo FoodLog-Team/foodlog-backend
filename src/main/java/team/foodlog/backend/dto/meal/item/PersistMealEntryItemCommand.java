@@ -1,4 +1,4 @@
-package team.foodlog.backend.dto.meal;
+package team.foodlog.backend.dto.meal.item;
 
 import java.math.BigDecimal;
 import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
