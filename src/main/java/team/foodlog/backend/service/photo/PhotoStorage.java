@@ -1,15 +1,16 @@
 package team.foodlog.backend.service.photo;
 
-import org.springframework.web.multipart.MultipartFile;
-import team.foodlog.backend.model.enums.PhotoFormat;
+import team.foodlog.backend.dto.photo.PhotoUploadSignatureResponseDto;
 
 public interface PhotoStorage {
 
-    StoredPhoto store(MultipartFile file, Long mealEntryId, PhotoFormat format);
+    PhotoUploadSignatureResponseDto createUploadSignatures(Long userId);
+
+    UploadedPhoto verifyUploadedPhoto(
+            String publicId, String version, String signature, Long userId
+    );
 
     String getUrl(String storageKey);
-
-    PhotoContent getContent(String storageKey);
 
     void delete(String storageKey);
 

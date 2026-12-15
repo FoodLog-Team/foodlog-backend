@@ -33,6 +33,14 @@ usda:
   api-key: "DEMO_KEY"
   base-url: https://api.nal.usda.gov/fdc/v1
 
+photo-storage:
+  provider: CLOUDINARY
+
+  cloudinary:
+    cloud-name: test-cloud
+    api-key: test-api-key
+    api-secret: test-api-secret
+
 logging:
   level:
     team.foodlog.backend: DEBUG

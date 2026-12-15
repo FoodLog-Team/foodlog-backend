@@ -22,7 +22,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import team.foodlog.backend.exception.EmailAlreadyRegisteredException;
 import team.foodlog.backend.exception.EntityNotFoundException;
@@ -96,17 +95,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         return buildResponse(HttpStatus.UNAUTHORIZED,
                 "Revoked refresh token reuse detected");
-    }
-
-    @ExceptionHandler(MultipartException.class)
-    public ResponseEntity<ErrorResponse> handleMultipart(
-            MultipartException e, HttpServletRequest request
-    ) {
-        String message = "Malformed multipart request. "
-                + "Check the Content-Type header and boundary parameter.";
-
-        logError(message, request, e);
-        return buildResponse(HttpStatus.BAD_REQUEST, message);
     }
 
     @ExceptionHandler(InvalidPhotoException.class)

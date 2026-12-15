@@ -10,11 +10,6 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 
-  servlet:
-    multipart:
-      max-file-size: 10MB
-      max-request-size: 21MB
-
   web:
     locale: en
     locale-resolver: fixed
@@ -59,10 +54,7 @@ security:
       max-age: ${REFRESH_TOKEN_MAX_AGE}
 
 photo-storage:
-  provider: ${PHOTO_STORAGE_PROVIDER:LOCAL_FILES}
-
-  local:
-    directory: ${MEAL_PHOTOS_DIRECTORY:./uploads}
+  provider: ${PHOTO_STORAGE_PROVIDER:CLOUDINARY}
 
   cloudinary:
     cloud-name: ${CLOUDINARY_CLOUD_NAME:}

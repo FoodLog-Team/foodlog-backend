@@ -107,6 +107,8 @@ public class MealEntryItemService {
                     .setName(requestDto.name())
                     .setGrams(requestDto.weight());
 
+        updateStatus(mealEntryItem, MealItemFetchingStatus.PENDING);
+
         mealEntryItemRepository.save(mealEntryItem);
 
         eventPublisher.publish(

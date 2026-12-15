@@ -32,9 +32,9 @@ a user's profile.
 -   **JWT** access tokens and refresh token rotation
 -   **PostgreSQL 17**
 -   **Flyway** database migrations
+-   **Cloudinary** for photo storage and direct browser uploads
 -   **Groq API** for food recognition
 -   **USDA FoodData Central API** for nutritional information
--   **Apache Tika** for photo format detection
 -   **MapStruct** for object mapping
 -   **Lombok**
 -   **Maven**
@@ -47,6 +47,7 @@ a user's profile.
 -   Java 21
 -   Docker Engine
 -   Docker Compose v2
+-   Cloudinary cloud name, API key, and API secret
 -   Groq API key
 -   USDA FoodData Central API key
 
@@ -101,6 +102,12 @@ GROQ_TOP_P=0.90
 # USDA FoodData Central
 USDA_API_KEY=your-usda-api-key
 
+# Cloudinary
+PHOTO_STORAGE_PROVIDER=CLOUDINARY
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+
 # JWT
 JWT_SECRET=your-base64-encoded-secret
 JWT_EXPIRATION=900000
@@ -112,8 +119,6 @@ REFRESH_TOKEN_COOKIE_SECURE=false
 REFRESH_TOKEN_MAX_AMOUNT=5
 REFRESH_TOKEN_MAX_AGE=30d
 
-# Meal photo storage
-MEAL_PHOTOS_DIRECTORY=./uploads
 ```
 
 `JWT_SECRET` must contain a sufficiently long, randomly generated
@@ -153,7 +158,7 @@ To stop the services:
 docker compose down
 ```
 
-To stop the services and remove the database and photo-storage volumes:
+To stop the services and remove the database volume:
 
 ``` bash
 docker compose down -v
@@ -218,6 +223,7 @@ Authorization: Bearer <access-token>
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
+| `POST` | `/photos/upload-signatures` | Get upload signatures for two meal photos. |
 | `POST` | `/meals` | Create a meal entry and start asynchronous photo recognition. |
 | `GET` | `/meals/{mealEntryId}` | Get a meal entry, processing state, items, and nutrition totals. |
 | `GET` | `/meals?date=YYYY-MM-DD` | Get the authenticated user's meal entries for a date, oldest first. |
@@ -234,14 +240,32 @@ exist for the date, the endpoint returns an empty array.
 
 Example: `GET /meals?date=2026-12-10`.
 
-`POST /meals` uses `multipart/form-data`:
+Call `POST /photos/upload-signatures` first. Its response contains the Cloudinary `cloudName`, `apiKey`, and signed upload parameters for two unique photo IDs. Upload both images directly to Cloudinary, then send the `publicId`, `version`, and `signature` returned for each image when creating the meal.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `photo1` | File | Yes | Primary meal photo. JPEG, PNG, or WEBP; max 10 MB. |
-| `photo2` | File | Yes | Second view of the same meal. JPEG, PNG, or WEBP; max 10 MB. |
-| `plateSize` | String | Yes | `SMALL` (22 cm), `MEDIUM` (26 cm), or `LARGE` (30 cm). |
-| `plateType` | String | Yes | `DINNER_PLATE`, `SIDE_PLATE`, `DEEP_PLATE`, or `BOWL`. |
+`POST /meals` accepts `application/json`:
+
+``` json
+{
+  "photos": [
+    {
+      "publicId": "foodlog/users/42/meal-photos/uuid-1",
+      "version": "1797430001",
+      "signature": "cloudinary-response-signature-1",
+      "slot": "PRIMARY"
+    },
+    {
+      "publicId": "foodlog/users/42/meal-photos/uuid-2",
+      "version": "1797430002",
+      "signature": "cloudinary-response-signature-2",
+      "slot": "SECONDARY"
+    }
+  ],
+  "plateSize": "MEDIUM",
+  "plateType": "DINNER_PLATE"
+}
+```
+
+Exactly one `PRIMARY` and one `SECONDARY` photo are required. The backend verifies each Cloudinary response signature and resource metadata; JPEG, PNG, and WEBP images up to 10 MB are accepted.
 
 The endpoint returns `202 Accepted` with the newly created meal entry ID
 and its initial processing status.

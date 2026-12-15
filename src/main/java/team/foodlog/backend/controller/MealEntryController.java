@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -17,16 +18,14 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
+import team.foodlog.backend.dto.meal.entry.CreateMealEntryRequestDto;
 import team.foodlog.backend.dto.meal.entry.MealEntryCreatedResponseDto;
 import team.foodlog.backend.dto.meal.entry.MealEntryResponseDto;
-import team.foodlog.backend.model.enums.PlateSize;
-import team.foodlog.backend.model.enums.PlateType;
 import team.foodlog.backend.service.meal.MealEntryService;
 
 @Tag(
@@ -74,47 +73,12 @@ public class MealEntryController {
                     description = "Unexpected error while creating the meal entry."
             )
     })
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     public MealEntryCreatedResponseDto createEntry(
-            @Parameter(
-                    description = "First meal photo. JPEG, PNG, or WEBP; maximum size 10 MB.",
-                    required = true
-            )
-            @RequestPart("photo1") MultipartFile photo1,
-            @Parameter(
-                    description = """
-                            Second photo of the same meal from another angle.
-                            JPEG, PNG, or WEBP; maximum size 10 MB.
-                            """
-            )
-            @RequestPart(value = "photo2") MultipartFile photo2,
-            @Parameter(
-                    description = """
-                            Approximate plate size used as a scale reference.
-                            Required. SMALL corresponds to 22 cm, MEDIUM to 26 cm,
-                            and LARGE to 30 cm.
-                            """,
-                    required = true,
-                    schema = @Schema(
-                            allowableValues = {"SMALL", "MEDIUM", "LARGE"}
-                    )
-            )
-            @RequestParam(value = "plateSize")
-            PlateSize plateSize,
-            @Parameter(
-                    description = "Required plate type used as a visual reference.",
-                    required = true,
-                    schema = @Schema(
-                            allowableValues = {
-                                    "DINNER_PLATE", "SIDE_PLATE", "DEEP_PLATE", "BOWL"
-                            }
-                    )
-            )
-            @RequestParam(value = "plateType")
-            PlateType plateType
+            @Valid @RequestBody CreateMealEntryRequestDto request
     ) {
-        return service.create(photo1, photo2, plateSize, plateType);
+        return service.create(request);
     }
 
     @Operation(

@@ -36,20 +36,15 @@ services:
 
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-dev}
+      PHOTO_STORAGE_PROVIDER: ${PHOTO_STORAGE_PROVIDER:-CLOUDINARY}
 
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:${POSTGRES_DOCKER_PORT}/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
 
-      MEAL_PHOTOS_DIRECTORY: /application/uploads
-
     depends_on:
       postgres:
         condition: service_healthy
 
-    volumes:
-      - meal_photos:/application/uploads
-
 volumes:
   postgres_data:
-  meal_photos:
