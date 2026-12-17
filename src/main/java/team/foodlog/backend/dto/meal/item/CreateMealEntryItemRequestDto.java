@@ -1,4 +1,4 @@
-package team.foodlog.backend.dto.meal;
+package team.foodlog.backend.dto.meal.item;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;

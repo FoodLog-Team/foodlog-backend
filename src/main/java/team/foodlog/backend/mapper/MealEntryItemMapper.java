@@ -2,8 +2,8 @@ package team.foodlog.backend.mapper;
 
 import java.util.Objects;
 import org.springframework.stereotype.Component;
-import team.foodlog.backend.dto.meal.MealEntryItemResponseDto;
-import team.foodlog.backend.dto.meal.UpdateMealEntryItemNutritionRequestDto;
+import team.foodlog.backend.dto.meal.item.MealEntryItemResponseDto;
+import team.foodlog.backend.dto.meal.item.UpdateMealEntryItemNutritionRequestDto;
 import team.foodlog.backend.model.MealEntryItem;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.service.nutrition.NutritionCalculator;

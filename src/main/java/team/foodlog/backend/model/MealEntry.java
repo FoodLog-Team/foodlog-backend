@@ -62,7 +62,6 @@ public class MealEntry {
     @Column(name = "processing_error", length = 32)
     private MealEntryProcessingError processingError;
 
-    @CreationTimestamp
     @Column(name = "status_changed_at", nullable = false)
     private Instant statusChangedAt;
 

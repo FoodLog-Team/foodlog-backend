@@ -37,7 +37,7 @@ import team.foodlog.backend.service.nutrition.target.NutritionTargetService;
 @RequiredArgsConstructor
 public class NutritionTargetController {
 
-    private final NutritionTargetService nutritionTargetService;
+    private final NutritionTargetService service;
 
     @Operation(
             summary = "Calculate nutrition recommendations",
@@ -111,7 +111,7 @@ public class NutritionTargetController {
     public NutritionTargetResponseDto calculateRecommendations(
             @Valid @RequestBody NutritionTargetCalculationRequestDto requestDto
     ) {
-        return nutritionTargetService.calculateRecommendations(requestDto);
+        return service.calculateRecommendations(requestDto);
     }
 
     @Operation(
@@ -164,7 +164,7 @@ public class NutritionTargetController {
     })
     @GetMapping
     public NutritionTargetResponseDto getCurrentNutritionTarget() {
-        return nutritionTargetService.getCurrentNutritionTarget();
+        return service.getCurrentNutritionTarget();
     }
 
     @Operation(
@@ -223,7 +223,7 @@ public class NutritionTargetController {
     public NutritionTargetResponseDto saveCustomNutritionTarget(
             @Valid @RequestBody CustomNutritionTargetRequestDto requestDto
     ) {
-        return nutritionTargetService.saveCustom(requestDto);
+        return service.saveCustom(requestDto);
     }
 
 }

@@ -10,11 +10,6 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 
-  servlet:
-    multipart:
-      max-file-size: 10MB
-      max-request-size: 21MB
-
   web:
     locale: en
     locale-resolver: fixed
@@ -58,8 +53,13 @@ security:
       secure: ${REFRESH_TOKEN_COOKIE_SECURE:true}
       max-age: ${REFRESH_TOKEN_MAX_AGE}
 
-storage:
-  meal-photos-directory: ${MEAL_PHOTOS_DIRECTORY:./uploads}
+photo-storage:
+  provider: ${PHOTO_STORAGE_PROVIDER:CLOUDINARY}
+
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
 
 groq:
   apiKey: ${GROQ_API_KEY}

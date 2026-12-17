@@ -1,9 +1,11 @@
-package team.foodlog.backend.dto.meal;
+package team.foodlog.backend.dto.meal.entry;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import team.foodlog.backend.dto.meal.item.MealEntryItemResponseDto;
+import team.foodlog.backend.dto.meal.photo.MealEntryPhotoResponseDto;
 import team.foodlog.backend.model.enums.AiConfidence;
 import team.foodlog.backend.model.enums.MealAnalysisStatus;
 import team.foodlog.backend.model.enums.MealEntryProcessingError;
@@ -42,6 +44,8 @@ public record MealEntryResponseDto(
                 nullable = true
         )
         MealEntryProcessingError processingError,
+
+        List<MealEntryPhotoResponseDto> photos,
 
         @Schema(
                 description = "Sum of the weights of all food items in grams.",

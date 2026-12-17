@@ -38,7 +38,7 @@ import team.foodlog.backend.service.nutrition.profile.UserNutritionProfileServic
 @RequiredArgsConstructor
 public class UserNutritionProfileController {
 
-    private final UserNutritionProfileService userNutritionProfileService;
+    private final UserNutritionProfileService service;
 
     @Operation(
             summary = "Get nutrition profile",
@@ -73,7 +73,7 @@ public class UserNutritionProfileController {
     })
     @GetMapping
     public UserNutritionProfileResponseDto getProfile() {
-        return userNutritionProfileService.getProfile();
+        return service.getProfile();
     }
 
     @Operation(
@@ -133,7 +133,7 @@ public class UserNutritionProfileController {
     @PatchMapping
     public UserNutritionProfileResponseDto update(
             @Valid @RequestBody UpdateUserNutritionProfileRequestDto requestDto) {
-        return userNutritionProfileService.update(requestDto);
+        return service.update(requestDto);
     }
 
 }

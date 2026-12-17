@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -176,7 +175,7 @@ public class AuthenticationController {
             )
     })
     @PostMapping("/login")
-    public ResponseEntity<TokenPairDto> login(
+    public TokenPairDto login(
             @Valid @RequestBody UserLoginRequestDto requestDto,
             HttpServletResponse response) {
         TokenPairDto tokenPair = authenticationService.login(requestDto);
@@ -184,7 +183,7 @@ public class AuthenticationController {
         response.setHeader(HttpHeaders.CACHE_CONTROL, CACHE_CONTROL_HEADER_VALUE);
         this.addCookieHeader(response, tokenPair.refreshToken());
 
-        return ResponseEntity.ok(tokenPair);
+        return tokenPair;
     }
 
     @Operation(

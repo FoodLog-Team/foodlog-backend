@@ -2,10 +2,7 @@ package team.foodlog.backend.service.meal.recognition;
 
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -264,24 +261,9 @@ public class FoodRecognitionService {
     }
 
     private Map<String, Object> toMedia(MealEntryPhoto photo) {
-        try {
-            byte[] bytes = photoStorage.get(photo.getStorageKey())
-                    .getContentAsByteArray();
-
-            String base64 = Base64.getEncoder()
-                    .encodeToString(bytes);
-
-            return Map.of(
-                    "type", "image_url",
-                    "image_url", Map.of(
-                            "url", "data:"
-                                    + photo.getFormat().getContentType()
-                                    + ";base64,"
-                                    + base64
-                    )
-            );
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return Map.of(
+                "type", "image_url",
+                "image_url", Map.of("url", photoStorage.getUrl(photo.getStorageKey())
+        ));
     }
 }
