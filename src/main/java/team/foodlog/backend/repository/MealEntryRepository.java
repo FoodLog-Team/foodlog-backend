@@ -9,7 +9,9 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import team.foodlog.backend.model.MealEntry;
+import team.foodlog.backend.model.MealEntryItem;
 import team.foodlog.backend.model.enums.MealAnalysisStatus;
+import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 
 @Repository
 public interface MealEntryRepository extends JpaRepository<MealEntry, Long> {
@@ -42,14 +44,28 @@ public interface MealEntryRepository extends JpaRepository<MealEntry, Long> {
     Optional<MealEntry> findForUpdate(Long id);
 
     @Query(value = """
+            SELECT mei FROM MealEntryItem mei
+            WHERE mei.mealEntryId = :mealEntryId
+            """)
+    List<MealEntryItem> findAllItems(Long mealEntryId);
+
+    @Query(value = """
             SELECT me.id
             FROM MealEntry me
             WHERE me.analysisStatus = :status
               AND me.statusChangedAt < :changedAt
             """)
     List<Long> findIdsByAnalysisStatusAndStatusChangedAtBefore(
-            MealAnalysisStatus status, Instant changedAt
-    );
+            MealAnalysisStatus status, Instant changedAt);
+
+    @Query(value = """
+            SELECT CASE WHEN EXISTS (
+                SELECT mei FROM MealEntryItem mei
+                WHERE mei.mealEntryId = :mealEntryId
+                  AND mei.status = :status
+            ) THEN TRUE ELSE FALSE END
+            """)
+    boolean existsItemWithStatus(Long mealEntryId, MealItemFetchingStatus status);
 
     @Query(value = """
             SELECT me FROM MealEntry me
