@@ -45,15 +45,24 @@ public class MealEntryController {
     @Operation(
             summary = "Create meal entry",
             description = """
-                    Creates a meal entry from two photos. Food recognition and nutrition
-                    lookup run asynchronously. Use the returned ID to poll
-                    GET /meals/{mealEntryId} for the processing status and results.
+                    Creates a meal entry from two photos uploaded directly by the client to
+                    Cloudinary. Provide each photo's publicId, version, Cloudinary response
+                    signature, and slot (PRIMARY or SECONDARY), together with plateSize and
+                    plateType. The backend verifies that each photo belongs to the authenticated
+                    user, checks the Cloudinary response signature and resource metadata, and
+                    accepts JPEG, PNG, or WEBP photos up to 10 MB each. It stores the photo
+                    storage keys and metadata in the database; photo bytes remain in Cloudinary.
+                    After the meal and photo metadata transaction commits, asynchronous
+                    recognition analyzes both photos together using the plate details, followed
+                    by nutrition lookup. The response includes the initial PENDING status and
+                    registered photo details. Poll GET /meals/{mealEntryId} for results.
                     """
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "202",
-                    description = "Meal entry created. Asynchronous processing has been queued.",
+                    description = "Meal entry and photo metadata created. "
+                            + "Processing starts after commit.",
                     content = @Content(
                             schema = @Schema(implementation = MealEntryCreatedResponseDto.class)
                     )
@@ -61,7 +70,10 @@ public class MealEntryController {
             @ApiResponse(
                     responseCode = "400",
                     description = """
-                            Invalid photo, unsupported image format, or invalid plate size.
+                            Invalid request fields, missing or duplicate photo slot, photos that
+                            refer to the same upload, invalid Cloudinary signature or resource
+                            metadata, unsupported image format, photo larger than 10 MB, or
+                            invalid plate size or type.
                             """
             ),
             @ApiResponse(

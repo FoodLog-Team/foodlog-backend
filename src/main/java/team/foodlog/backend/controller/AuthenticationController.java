@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -113,6 +114,7 @@ public class AuthenticationController {
                             for the same email — behavior is identical to 409."""
             )
     })
+    @SecurityRequirements
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public TokenPairDto register(
@@ -174,6 +176,7 @@ public class AuthenticationController {
                             An unexpected error occurred during authentication."""
             )
     })
+    @SecurityRequirements
     @PostMapping("/login")
     public TokenPairDto login(
             @Valid @RequestBody UserLoginRequestDto requestDto,
@@ -243,6 +246,7 @@ public class AuthenticationController {
                             rotation."""
             )
     })
+    @SecurityRequirements
     @PostMapping("/refresh")
     public TokenPairDto refresh(
             @CookieValue(
@@ -300,6 +304,7 @@ public class AuthenticationController {
                             """
             )
     })
+    @SecurityRequirements
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(
@@ -440,6 +445,7 @@ public class AuthenticationController {
                     )
             )
     })
+    @SecurityRequirements
     @GetMapping("/email-availability")
     public EmailAvailabilityResponseDto checkEmailAvailability(
             @Valid @ModelAttribute @ParameterObject EmailAvailabilityRequestDto requestDto
