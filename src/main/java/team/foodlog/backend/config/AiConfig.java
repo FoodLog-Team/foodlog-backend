@@ -1,7 +1,6 @@
 package team.foodlog.backend.config;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -10,7 +9,6 @@ import team.foodlog.backend.properties.GroqProperties;
 
 @Configuration
 @RequiredArgsConstructor
-@Slf4j
 public class AiConfig {
 
     public static final String GROQ_REST_CLIENT_BEAN_NAME = "groqRestClient";

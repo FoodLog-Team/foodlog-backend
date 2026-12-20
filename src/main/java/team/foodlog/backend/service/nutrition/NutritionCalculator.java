@@ -43,25 +43,6 @@ public class NutritionCalculator {
                 .divide(HUNDRED, 2, RoundingMode.HALF_UP);
     }
 
-    public static NutritionInfo calculatePer100g(
-            BigDecimal grams, NutritionInfo totalNutrition
-    ) {
-        Objects.requireNonNull(totalNutrition, "Nutrition must not be null");
-        checkGrams(grams);
-
-        return new NutritionInfo(
-                calculatePer100g(grams, totalNutrition.kcal()),
-                calculatePer100g(grams, totalNutrition.carbs()),
-                calculatePer100g(grams, totalNutrition.protein()),
-                calculatePer100g(grams, totalNutrition.fat())
-        );
-    }
-
-    private static BigDecimal calculatePer100g(BigDecimal grams, BigDecimal nutrition) {
-        return nutrition.multiply(HUNDRED)
-                .divide(grams, 2, RoundingMode.HALF_UP);
-    }
-
     private static void checkGrams(BigDecimal grams) {
         Objects.requireNonNull(grams, "Grams must not be null");
 
