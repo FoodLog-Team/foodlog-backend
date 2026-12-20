@@ -48,13 +48,13 @@ public class NutritionInfoRequestedEventProcessor {
                                     return null;
 
                                 })
-                                .thenAccept(nutritionInfo -> {
-                                    mealEntryItemService.persist(new PersistMealEntryItemCommand(
-                                            event.userId(), event.mealEntryId(),
-                                            item.id(), item.name(), item.weight(),
-                                            nutritionInfo
-                                    ));
-                                })
+                                .thenAccept(nutritionInfo ->
+                                        mealEntryItemService.persist(
+                                                new PersistMealEntryItemCommand(
+                                                    event.userId(), event.mealEntryId(),
+                                                    item.id(), item.name(), item.weight(),
+                                                    nutritionInfo
+                                )))
                         ).toList();
 
         CompletableFuture.allOf(

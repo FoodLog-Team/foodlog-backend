@@ -9,6 +9,6 @@ public enum Sex {
     MALE,
 
     @Schema(description = "Female")
-    FEMALE;
+    FEMALE
 
 }

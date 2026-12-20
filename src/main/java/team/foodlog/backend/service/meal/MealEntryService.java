@@ -27,7 +27,6 @@ import team.foodlog.backend.model.enums.MealEntryProcessingError;
 import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 import team.foodlog.backend.model.enums.PlateSize;
 import team.foodlog.backend.model.enums.PlateType;
-import team.foodlog.backend.repository.MealEntryItemRepository;
 import team.foodlog.backend.repository.MealEntryRepository;
 import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.security.jwt.AuthenticatedUserTimezoneProvider;
@@ -54,8 +53,6 @@ public class MealEntryService {
     private final FoodRecognitionRequestedEventPublisher recognitionEventPublisher;
 
     private final PhotosDeletionRequestedEventPublisher photosDeletionEventPublisher;
-
-    private final MealEntryItemRepository mealEntryItemRepository;
 
     private final MealEntryItemMapper mealEntryItemMapper;
 
@@ -101,8 +98,7 @@ public class MealEntryService {
                 mealEntryId,
                 MealAnalysisStatus.PENDING,
                 photos,
-                mealEntry.getCreatedAt()
-        );
+                mealEntry.getCreatedAt());
     }
 
     @Transactional(readOnly = true)
@@ -164,15 +160,13 @@ public class MealEntryService {
             return;
         }
 
-        if (mealEntryItemRepository.existsByMealEntryIdAndStatus(
-                id, MealItemFetchingStatus.PENDING)) {
+        if (mealEntryRepository.existsItemWithStatus(id, MealItemFetchingStatus.PENDING)) {
             updateStatus(mealEntry, MealAnalysisStatus.PROCESSING);
             return;
         }
 
         if (error == MealEntryProcessingError.NUTRITION_FETCHING_FAILED
-                && mealEntryItemRepository.existsByMealEntryIdAndStatus(
-                        id, MealItemFetchingStatus.FAILED)) {
+                && mealEntryRepository.existsItemWithStatus(id, MealItemFetchingStatus.FAILED)) {
             return;
         }
 
@@ -222,8 +216,8 @@ public class MealEntryService {
                 .map(id -> mealEntryPhotoService.getById(id, mealEntryId))
                 .toList();
 
-        List<MealEntryItemResponseDto> items = mealEntryItemRepository
-                .findAllByMealEntryId(mealEntryId)
+        List<MealEntryItemResponseDto> items = mealEntryRepository
+                .findAllItems(mealEntryId)
                 .stream()
                 .map(mealEntryItemMapper::toResponse)
                 .toList();
@@ -244,8 +238,7 @@ public class MealEntryService {
                 totalGrams,
                 mealEntry.getAiConfidence(),
                 NutritionCalculator.calculateTotal(nutritions),
-                items
-        );
+                items);
 
     }
 }

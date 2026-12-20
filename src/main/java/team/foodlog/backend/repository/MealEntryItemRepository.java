@@ -15,8 +15,6 @@ import team.foodlog.backend.model.enums.MealItemFetchingStatus;
 @Repository
 public interface MealEntryItemRepository extends JpaRepository<MealEntryItem, Long> {
 
-    List<MealEntryItem> findAllByMealEntryId(Long mealEntryId);
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(value = """
             SELECT mei
@@ -28,8 +26,6 @@ public interface MealEntryItemRepository extends JpaRepository<MealEntryItem, Lo
             """)
     Optional<MealEntryItem> findForUserForUpdate(Long itemId, Long mealEntryId, Long userId);
 
-    boolean existsByMealEntryIdAndStatus(Long id, MealItemFetchingStatus status);
-
     @Query(value = """
             SELECT DISTINCT mei.mealEntryId
             FROM MealEntryItem mei
@@ -37,8 +33,7 @@ public interface MealEntryItemRepository extends JpaRepository<MealEntryItem, Lo
               AND mei.statusChangedAt < :changedAt
             """)
     List<Long> findMealEntryIdsWithStuckItems(
-            MealItemFetchingStatus status, Instant changedAt
-    );
+            MealItemFetchingStatus status, Instant changedAt);
 
     @Query(value = """
             SELECT mei.id
@@ -48,8 +43,7 @@ public interface MealEntryItemRepository extends JpaRepository<MealEntryItem, Lo
               AND mei.statusChangedAt < :changedAt
             """)
     List<Long> findStuckItemIds(
-            Long mealEntryId, MealItemFetchingStatus status, Instant changedAt
-    );
+            Long mealEntryId, MealItemFetchingStatus status, Instant changedAt);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(value = """
