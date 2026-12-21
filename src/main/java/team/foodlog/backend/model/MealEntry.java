@@ -42,6 +42,9 @@ public class MealEntry {
     @Setter(AccessLevel.NONE)
     private Long userId;
 
+    @Column(name = "name", nullable = false)
+    private String name = "Not available";
+
     @Enumerated(EnumType.STRING)
     @Column(name = "plate_size", nullable = false, length = 32)
     private PlateSize plateSize = PlateSize.MEDIUM;

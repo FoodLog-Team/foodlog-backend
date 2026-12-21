@@ -1,6 +1,8 @@
 package team.foodlog.backend.service.nutrition.provider;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -17,6 +19,8 @@ public class NutritionInfoRequestedEventPublisher {
     private final ApplicationEventPublisher eventPublisher;
 
     private final MealEntryItemRepository mealEntryItemRepository;
+
+    private final Clock clock;
 
     @Transactional
     public void publish(FoodRecognitionResult result, Long userId, Long mealEntryId) {
@@ -42,9 +46,11 @@ public class NutritionInfoRequestedEventPublisher {
     }
 
     private Long createMealEntryItem(Long mealEntryId, String name, BigDecimal weight) {
-        return mealEntryItemRepository.save(new MealEntryItem(mealEntryId)
+        MealEntryItem item = new MealEntryItem(mealEntryId)
                 .setName(name)
-                .setGrams(weight)).getId();
-    }
+                .setGrams(weight)
+                .setStatusChangedAt(Instant.now(clock));
 
+        return mealEntryItemRepository.save(item).getId();
+    }
 }

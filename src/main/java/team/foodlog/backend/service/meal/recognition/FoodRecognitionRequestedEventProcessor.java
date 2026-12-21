@@ -46,6 +46,8 @@ public class FoodRecognitionRequestedEventProcessor {
                             photos, event.plateSize(), event.plateType()
                     );
 
+            mealEntryService.updateName(mealEntryId, userId, result.name());
+
             log.debug("AI recognition completed: {}", mealEntryId);
 
             switch (result.status()) {
@@ -61,6 +63,7 @@ public class FoodRecognitionRequestedEventProcessor {
 
                     log.debug("Nutrition event published for meal entry {}", mealEntryId);
                 }
+
                 case NO_FOOD -> {
                     mealEntryService.markFailed(
                             mealEntryId, userId,
@@ -68,6 +71,7 @@ public class FoodRecognitionRequestedEventProcessor {
                     );
                     throw new InvalidPhotoException("No food on the photo was detected");
                 }
+
                 case NOT_RECOGNIZED -> {
                     mealEntryService.markFailed(
                             mealEntryId, userId,
@@ -75,10 +79,6 @@ public class FoodRecognitionRequestedEventProcessor {
                     );
                     throw new InvalidPhotoException("The food on photo was not recognized");
                 }
-                case null ->
-                        throw new IllegalStateException(
-                                "Validated recognition status is null"
-                        );
 
                 default -> {
 

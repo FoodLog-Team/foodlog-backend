@@ -127,6 +127,15 @@ public class MealEntryService {
     }
 
     @Transactional
+    public void updateName(Long id, Long userId, String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Missing or blank name");
+        }
+
+        findMealEntryForUpdate(id, userId).setName(name);
+    }
+
+    @Transactional
     public void updateAiConfidence(Long id, Long userId, AiConfidence aiConfidence) {
         findMealEntryForUpdate(id, userId).setAiConfidence(aiConfidence);
     }
@@ -232,13 +241,13 @@ public class MealEntryService {
                 .toList();
 
         return new MealEntryResponseDto(
-                mealEntryId, mealEntry.getCreatedAt(),
+                mealEntryId, mealEntry.getName(), mealEntry.getCreatedAt(),
                 mealEntry.getAnalysisStatus(), mealEntry.getProcessingError(),
                 photos,
                 totalGrams,
                 mealEntry.getAiConfidence(),
                 NutritionCalculator.calculateTotal(nutritions),
-                items);
-
+                items
+        );
     }
 }

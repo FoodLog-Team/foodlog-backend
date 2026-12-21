@@ -22,6 +22,9 @@ public record MealEntryResponseDto(
         @Schema(description = "ID of the meal entry.", example = "1")
         Long id,
 
+        @Schema(description = "Name of the meal.", example = "Lasagna")
+        String name,
+
         @Schema(
                 description = "Timestamp of meal entry creation",
                 example = "2026-12-10T02:31:24.630028841Z"

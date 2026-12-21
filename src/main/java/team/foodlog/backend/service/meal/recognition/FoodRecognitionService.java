@@ -35,6 +35,9 @@ public class FoodRecognitionService {
                     "schema", Map.of(
                             "type", "object",
                             "properties", Map.of(
+                                    "name", Map.of(
+                                            "type", "string"
+                                    ),
                                     "status", Map.of(
                                             "type", "string",
                                             "enum", List.of(
@@ -73,6 +76,7 @@ public class FoodRecognitionService {
                                     )
                             ),
                             "required", List.of(
+                                    "name",
                                     "status",
                                     "aiConfidence",
                                     "items"
@@ -148,6 +152,13 @@ public class FoodRecognitionService {
             - Never return null or additional fields.
             - Do not calculate calories or macronutrients.
             - Return only valid JSON without Markdown or explanations.
+            - Generate a short, concise, descriptive name for the entire meal in
+              the "name" field. Base it on the identified foods and their
+              defining characteristics. If the meal contains multiple
+              unrelated foods, use a short name that describes the overall
+              meal rather than listing every item. Do not invent ingredients
+              or characteristics.
+            - For NO_FOOD and NOT_RECOGNIZED, name must be an empty string.
             """;
 
     private static final String USER_PROMPT = """
@@ -227,6 +238,7 @@ public class FoodRecognitionService {
             FoodRecognitionResult result =
                     jsonMapper.readValue(json, FoodRecognitionResult.class);
 
+            result = normalize(result);
             validate(result);
 
             return result;
@@ -236,6 +248,23 @@ public class FoodRecognitionService {
                     e
             );
         }
+    }
+
+    private FoodRecognitionResult normalize(FoodRecognitionResult result) {
+        String name = result.name();
+
+        if (name == null || name.isBlank()
+                || result.status() == RecognitionStatus.NO_FOOD
+                || result.status() == RecognitionStatus.NOT_RECOGNIZED) {
+            name = "Not recognized";
+        }
+
+        return new FoodRecognitionResult(
+                name,
+                result.status(),
+                result.aiConfidence(),
+                result.items()
+        );
     }
 
     private void validate(FoodRecognitionResult result) {
