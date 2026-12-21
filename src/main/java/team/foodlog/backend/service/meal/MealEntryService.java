@@ -127,6 +127,20 @@ public class MealEntryService {
     }
 
     @Transactional
+    public MealEntryResponseDto updateName(Long id, String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Missing or blank name");
+        }
+
+        Long userId = userIdSupplier.get();
+
+        MealEntry mealEntry = findMealEntryForUpdate(id, userId)
+                .setName(name);
+
+        return constructResponseDto(mealEntry);
+    }
+
+    @Transactional
     public void updateName(Long id, Long userId, String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Missing or blank name");
