@@ -12,7 +12,8 @@ a user's profile.
 -   User registration and authentication with JWT access tokens and
     refresh tokens.
 -   Meal creation with two photos.
--   AI-powered food recognition through Groq.
+-   AI-powered food recognition and concise meal-name generation through Groq.
+-   Manual meal-name updates.
 -   Food nutrition lookup through USDA FoodData Central.
 -   Manual food item addition by name and weight.
 -   Asynchronous meal processing with individual item statuses.
@@ -225,8 +226,9 @@ Authorization: Bearer <access-token>
 | --- | --- | --- |
 | `POST` | `/photos/upload-signatures` | Get upload signatures for two meal photos. |
 | `POST` | `/meals` | Create a meal entry and start asynchronous photo recognition. |
-| `GET` | `/meals/{mealEntryId}` | Get a meal entry, processing state, items, and nutrition totals. |
-| `GET` | `/meals?date=YYYY-MM-DD` | Get the authenticated user's meal entries for a date, oldest first. |
+| `GET` | `/meals/{mealEntryId}` | Get a meal entry, name, processing state, items, and nutrition totals. |
+| `GET` | `/meals?date=YYYY-MM-DD` | Get the authenticated user's meal entries, including names, for a date, oldest first. |
+| `PUT` | `/meals/{mealEntryId}` | Update a meal name using the `name` query parameter. |
 | `DELETE` | `/meals/{mealEntryId}` | Delete a meal entry and its photos/items. |
 | `POST` | `/meals/{mealEntryId}/products` | Add a product manually and start nutrition lookup. |
 | `PUT` | `/meals/{mealEntryId}/products/{productId}/name` | Update a product name and restart nutrition lookup. |
@@ -239,6 +241,23 @@ of meal entries for that calendar day in the authenticated user's time zone. If 
 exist for the date, the endpoint returns an empty array.
 
 Example: `GET /meals?date=2026-12-10`.
+
+After photo recognition, the meal entry receives a concise name based on the foods
+identified by the AI. The `name` field is included in meal-entry responses. For meals
+with no food, no recognizable food, or no usable title from recognition, the name is
+`Not recognized`.
+
+Update a meal name with the required, non-blank `name` query parameter:
+
+``` http
+PUT /api/meals/123?name=Chicken%20and%20rice
+Authorization: Bearer <access-token>
+```
+
+The endpoint returns `200 OK` with the updated meal entry, including its current name,
+processing state, items, and nutrition totals. If you rename a meal while photo
+recognition is still running, its eventual result may replace your name; rename it again
+after processing if you want to keep a custom name.
 
 Photo bytes are uploaded directly from the client to Cloudinary; they are not sent through the backend. First call the authenticated `POST /photos/upload-signatures` endpoint. It returns the Cloudinary `cloudName`, public `apiKey`, and two upload parameter sets. Each `publicId` is unique and scoped to the authenticated user; the backend signs `publicId`, `timestamp`, and `overwrite=false`. Never expose or send the Cloudinary API secret to the client.
 
@@ -421,8 +440,8 @@ metadata:
 2.  The backend verifies ownership, signatures, and Cloudinary resource metadata, then saves
     the storage keys and photo metadata in the database. The image bytes remain in Cloudinary.
 3.  After commit, Groq analyzes the two photos together as complementary views of the same
-    meal, using `plateSize` and `plateType` as visual references, and estimates food names and
-    weights without counting portions twice.
+    meal, using `plateSize` and `plateType` as visual references, estimates food names and
+    weights without counting portions twice, and generates a concise name for the meal.
 4.  A separate asynchronous step looks up nutrition information from USDA FoodData Central,
     calculates values based on the estimated weights, and updates the meal entry.
 

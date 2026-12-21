@@ -32,7 +32,7 @@ import team.foodlog.backend.service.meal.MealEntryService;
 @Tag(
         name = "Meals",
         description = """
-                Endpoints for creating meal entries and managing their products.
+                Endpoints for creating meal entries, updating meal names, and managing products.
                 All endpoints require a valid Bearer access token.
                 """
 )
@@ -177,9 +177,47 @@ public class MealEntryController {
         return service.getByDate(date);
     }
 
+    @Operation(
+            summary = "Update meal name",
+            description = """
+                    Updates the name of a meal entry owned by the authenticated user.
+                    The name is provided as a required query parameter.
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Meal name updated successfully.",
+                    content = @Content(
+                            schema = @Schema(implementation = MealEntryResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "The name query parameter is missing or blank."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Meal entry was not found for the authenticated user."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while updating the meal name."
+            )
+    })
     @PutMapping("/{mealEntryId}")
     public MealEntryResponseDto updateName(
+            @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
+            @Parameter(
+                    description = "New, non-blank name for the meal entry.",
+                    example = "Chicken and rice",
+                    required = true
+            )
             @RequestParam String name) {
         return service.updateName(mealEntryId, name);
     }
