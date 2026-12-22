@@ -12,10 +12,12 @@ import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import team.foodlog.backend.dto.meal.entry.CreateMealEntryRequestDto;
 import team.foodlog.backend.dto.meal.entry.MealEntryCreatedResponseDto;
 import team.foodlog.backend.dto.meal.entry.MealEntryResponseDto;
+import team.foodlog.backend.dto.meal.entry.UpdateMealEntryNameRequestDto;
 import team.foodlog.backend.service.meal.MealEntryService;
 
 @Tag(
@@ -211,15 +214,10 @@ public class MealEntryController {
     })
     @PutMapping("/{mealEntryId}")
     public MealEntryResponseDto updateName(
-            @Parameter(description = "ID of the meal entry.", example = "1", required = true)
             @PathVariable Long mealEntryId,
-            @Parameter(
-                    description = "New, non-blank name for the meal entry.",
-                    example = "Chicken and rice",
-                    required = true
-            )
-            @RequestParam String name) {
-        return service.updateName(mealEntryId, name);
+            @Valid @ModelAttribute @ParameterObject UpdateMealEntryNameRequestDto requestDto
+    ) {
+        return service.updateName(mealEntryId, requestDto);
     }
 
     @Operation(

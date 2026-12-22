@@ -19,4 +19,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
             WHERE u.id = :id
             """)
     Optional<String> findTimezoneById(Long id);
+
+    @Query("SELECT u.email FROM User u WHERE u.id = :userId")
+    Optional<String> getEmailById(Long userId);
+
 }

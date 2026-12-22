@@ -14,17 +14,14 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import team.foodlog.backend.dto.auth.ChangeUserTimezoneRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
@@ -32,7 +29,6 @@ import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.handler.ErrorResponse;
 import team.foodlog.backend.exception.handler.ValidationErrorResponse;
-import team.foodlog.backend.security.common.UserDeletionService;
 import team.foodlog.backend.security.jwt.AuthenticationService;
 import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 
@@ -55,8 +51,6 @@ public class AuthenticationController {
     private static final String CACHE_CONTROL_HEADER_VALUE = "no-store";
 
     private final AuthenticationService authenticationService;
-
-    private final UserDeletionService userDeletionService;
 
     private final RefreshTokenCookieFactory cookieFactory;
 
@@ -366,38 +360,6 @@ public class AuthenticationController {
     }
 
     @Operation(
-            summary = "Delete user account",
-            description = """
-                Permanently deletes the authenticated user's account and all associated data.
-                
-                - Revokes all refresh tokens.
-                - Deletes the user and related database records through cascading deletion.
-                - Schedules deletion of all associated meal photos after
-                  the database transaction commits.
-                - Clears the refresh token cookie.
-                
-                This operation cannot be undone.
-                """
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "204",
-                    description = "User account successfully deleted"
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "Authentication is required or the access token is invalid"
-            )
-    })
-    @DeleteMapping("/delete-account")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAccount(HttpServletResponse response) {
-        this.clearCookieHeader(response);
-
-        userDeletionService.delete();
-    }
-
-    @Operation(
             summary = "Check email availability",
             description = """
                 Checks whether the provided email address is available for registration.
@@ -451,45 +413,6 @@ public class AuthenticationController {
             @Valid @ModelAttribute @ParameterObject EmailAvailabilityRequestDto requestDto
     ) {
         return authenticationService.checkEmailAvailability(requestDto);
-    }
-
-    @Operation(
-            summary = "Update user time zone",
-            description = """
-                    Updates the authenticated user's time zone using a time-zone ID supported
-                    by Java, such as the region ID `Europe/Moscow` or fixed offset `+03:00`.
-                    The selected time zone is used to calculate calendar-day ranges for meal
-                    entries and daily nutrition queries. Provide `timezone` as a query parameter.
-
-                    Example: `PUT /auth/timezone?timezone=Europe%2FMoscow`
-                    """
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "User time zone updated successfully."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Missing or invalid time-zone ID."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "Unauthorized. A valid Bearer JWT access token is required."
-            ),
-            @ApiResponse(
-                    responseCode = "500",
-                    description = "Unexpected error while updating the user time zone.",
-                    content = @Content(
-                            schema = @Schema(implementation = ErrorResponse.class)
-                    )
-            )
-    })
-    @PutMapping("/timezone")
-    public void changeTimezone(
-            @Valid @ModelAttribute @ParameterObject ChangeUserTimezoneRequestDto requestDto
-    ) {
-        authenticationService.changeTimezone(requestDto);
     }
 
     private void addCookieHeader(HttpServletResponse response, String token) {

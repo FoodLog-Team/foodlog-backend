@@ -1,4 +1,4 @@
-package team.foodlog.backend.dto.auth;
+package team.foodlog.backend.dto.user;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
