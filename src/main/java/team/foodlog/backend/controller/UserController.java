@@ -12,12 +12,14 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import team.foodlog.backend.dto.auth.ChangeUserTimezoneRequestDto;
+import team.foodlog.backend.dto.user.ChangeUserTimezoneRequestDto;
+import team.foodlog.backend.dto.user.UserOverviewResponseDto;
 import team.foodlog.backend.exception.handler.ErrorResponse;
 import team.foodlog.backend.security.refresh.RefreshTokenCookieFactory;
 import team.foodlog.backend.service.user.UserService;
@@ -30,6 +32,11 @@ public class UserController {
     private final UserService userService;
 
     private final RefreshTokenCookieFactory cookieFactory;
+
+    @GetMapping("/me")
+    public UserOverviewResponseDto getOverview() {
+        return userService.getOverview();
+    }
 
     @Operation(
             summary = "Delete user account",

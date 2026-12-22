@@ -5,12 +5,17 @@ import java.time.ZoneId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import team.foodlog.backend.dto.auth.ChangeUserTimezoneRequestDto;
+import team.foodlog.backend.dto.nutrition.profile.UserNutritionProfileResponseDto;
+import team.foodlog.backend.dto.nutrition.target.NutritionTargetResponseDto;
+import team.foodlog.backend.dto.user.ChangeUserTimezoneRequestDto;
+import team.foodlog.backend.dto.user.UserOverviewResponseDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.exception.InvalidTimezoneException;
 import team.foodlog.backend.repository.UserRepository;
 import team.foodlog.backend.security.jwt.AuthenticatedUserIdSupplier;
 import team.foodlog.backend.security.refresh.RefreshTokenService;
+import team.foodlog.backend.service.nutrition.profile.UserNutritionProfileService;
+import team.foodlog.backend.service.nutrition.target.NutritionTargetService;
 import team.foodlog.backend.service.photo.PhotosDeletionRequestedEventPublisher;
 
 @Service
@@ -23,7 +28,26 @@ public class UserService {
 
     private final PhotosDeletionRequestedEventPublisher eventPublisher;
 
+    private final UserNutritionProfileService userNutritionProfileService;
+
+    private final NutritionTargetService nutritionTargetService;
+
     private final AuthenticatedUserIdSupplier userIdSupplier;
+
+    @Transactional(readOnly = true)
+    public UserOverviewResponseDto getOverview() {
+        Long userId = userIdSupplier.get();
+        String email = userRepository.getEmailById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User doesn't exist"));
+
+        UserNutritionProfileResponseDto profile =
+                userNutritionProfileService.getProfile();
+
+        NutritionTargetResponseDto nutritionTarget =
+                    nutritionTargetService.getCurrentNutritionTarget();
+
+        return new UserOverviewResponseDto(email, profile, nutritionTarget);
+    }
 
     @Transactional
     public void delete() {
