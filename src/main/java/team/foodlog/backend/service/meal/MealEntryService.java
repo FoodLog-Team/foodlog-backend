@@ -15,6 +15,7 @@ import team.foodlog.backend.dto.meal.entry.CreateMealEntryPhotoRequestDto;
 import team.foodlog.backend.dto.meal.entry.CreateMealEntryRequestDto;
 import team.foodlog.backend.dto.meal.entry.MealEntryCreatedResponseDto;
 import team.foodlog.backend.dto.meal.entry.MealEntryResponseDto;
+import team.foodlog.backend.dto.meal.entry.UpdateMealEntryNameRequestDto;
 import team.foodlog.backend.dto.meal.item.MealEntryItemResponseDto;
 import team.foodlog.backend.dto.meal.photo.MealEntryPhotoResponseDto;
 import team.foodlog.backend.exception.EntityNotFoundException;
@@ -127,17 +128,11 @@ public class MealEntryService {
     }
 
     @Transactional
-    public MealEntryResponseDto updateName(Long id, String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Missing or blank name");
-        }
-
-        Long userId = userIdSupplier.get();
-
-        MealEntry mealEntry = findMealEntryForUpdate(id, userId)
-                .setName(name);
-
-        return constructResponseDto(mealEntry);
+    public MealEntryResponseDto updateName(Long id, UpdateMealEntryNameRequestDto requestDto) {
+        return constructResponseDto(
+                findMealEntryForUpdate(id, userIdSupplier.get())
+                        .setName(requestDto.name())
+        );
     }
 
     @Transactional
