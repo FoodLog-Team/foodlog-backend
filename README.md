@@ -194,9 +194,7 @@ All endpoints use the `/api` context path.
 | `POST` | `/auth/refresh` | Rotate the refresh token and issue a new token pair. |
 | `POST` | `/auth/logout` | Revoke the refresh token from the current session. |
 | `POST` | `/auth/logout-all` | Revoke all refresh tokens for the authenticated user. |
-| `DELETE` | `/auth/delete-account` | Permanently delete the authenticated user's account and associated data. |
 | `GET` | `/auth/email-availability?email=...` | Check whether an email address is available; no authentication is required. |
-| `PUT` | `/auth/timezone` | Update the authenticated user's time zone. |
 
 Registration and login return the access and refresh tokens in the response body;
 the refresh token is also set in an HttpOnly cookie. The refresh endpoint reads that
@@ -204,17 +202,31 @@ cookie, rotates the token, and sets the new cookie.
 
 Registration requires a `timezone` field containing a time-zone ID supported by Java,
 such as the region ID `Europe/Moscow` or the fixed offset `+03:00`.
-`PUT /auth/timezone` accepts the new time zone as a query parameter:
+
+### User
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/users/me` | Get the authenticated user's email, nutrition profile, and current nutrition target. |
+| `PUT` | `/users/me/timezone` | Update the authenticated user's time zone. |
+| `DELETE` | `/users/me/delete-account` | Permanently delete the authenticated user's account and associated data. |
+
+`GET /users/me` returns an overview with `email`, `userNutritionProfile`, and
+`nutritionTarget`. The profile contains the user's date of birth, height, weight, sex,
+activity level, and weight goal. The target contains daily calories, carbohydrates,
+protein, and fats, along with the active target mode and calculation metadata.
+
+`PUT /users/me/timezone` accepts the new time zone as a query parameter:
 
 ``` http
-PUT /api/auth/timezone?timezone=Europe%2FMoscow
+PUT /api/users/me/timezone?timezone=Europe%2FMoscow
 ```
 
 The user's time zone is used to determine calendar-day ranges for meal and nutrition
 queries.
 
-Use the access token in the `Authorization` header for protected
-endpoints:
+Use the access token in the `Authorization` header for protected endpoints, including
+the user endpoints above:
 
 ``` http
 Authorization: Bearer <access-token>

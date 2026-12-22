@@ -33,6 +33,32 @@ public class UserController {
 
     private final RefreshTokenCookieFactory cookieFactory;
 
+    @Operation(
+            summary = "Get current user's overview",
+            description = "Returns the authenticated user's email, nutrition profile, "
+                    + "and current nutrition target."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "User overview retrieved successfully.",
+                    content = @Content(
+                            schema = @Schema(implementation = UserOverviewResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. A valid Bearer access token is required."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User was not found for the authenticated user."
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected error while retrieving the user overview."
+            )
+    })
     @GetMapping("/me")
     public UserOverviewResponseDto getOverview() {
         return userService.getOverview();
@@ -81,7 +107,7 @@ public class UserController {
                     The selected time zone is used to calculate calendar-day ranges for meal
                     entries and daily nutrition queries. Provide `timezone` as a query parameter.
 
-                    Example: `PUT /auth/timezone?timezone=Europe%2FMoscow`
+                    Example: `PUT /api/users/me/timezone?timezone=Europe%2FMoscow`
                     """
     )
     @ApiResponses({
