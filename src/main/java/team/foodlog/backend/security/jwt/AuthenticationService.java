@@ -11,7 +11,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import team.foodlog.backend.dto.auth.ChangeUserTimezoneRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityRequestDto;
 import team.foodlog.backend.dto.auth.EmailAvailabilityResponseDto;
 import team.foodlog.backend.dto.auth.login.UserLoginRequestDto;
@@ -19,7 +18,6 @@ import team.foodlog.backend.dto.auth.register.UserRegistrationRequestDto;
 import team.foodlog.backend.dto.auth.token.RefreshTokenDto;
 import team.foodlog.backend.dto.auth.token.TokenPairDto;
 import team.foodlog.backend.exception.EmailAlreadyRegisteredException;
-import team.foodlog.backend.exception.EntityNotFoundException;
 import team.foodlog.backend.exception.InvalidTimezoneException;
 import team.foodlog.backend.exception.RevokedRefreshTokenUsageException;
 import team.foodlog.backend.model.User;
@@ -125,15 +123,6 @@ public class AuthenticationService {
         return new EmailAvailabilityResponseDto(
                 !userRepository.existsByEmail(requestDto.email())
         );
-    }
-
-    @Transactional
-    public void changeTimezone(ChangeUserTimezoneRequestDto requestDto) {
-        userRepository.findById(userIdSupplier.get())
-                .orElseThrow(
-                        () -> new EntityNotFoundException("User was not found")
-                )
-                .setTimezone(parseTimezone(requestDto.timezone()).getId());
     }
 
     private String normalizeEmail(String email) {
