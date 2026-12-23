@@ -58,8 +58,9 @@ public class MealEntryController {
                     storage keys and metadata in the database; photo bytes remain in Cloudinary.
                     After the meal and photo metadata transaction commits, asynchronous
                     recognition analyzes both photos together using the plate details, followed
-                    by nutrition lookup. The response includes the initial PENDING status and
-                    registered photo details. Poll GET /meals/{mealEntryId} for results.
+                    by nutrition lookup and generation of a concise meal name. The response
+                    includes the initial PENDING status and registered photo details. Poll
+                    GET /meals/{mealEntryId} for the generated name and processing results.
                     """
     )
     @ApiResponses({
@@ -101,8 +102,9 @@ public class MealEntryController {
             summary = "Get meal entry",
             description = """
                     Returns the current state of a meal entry owned by the authenticated user,
-                    including its processing status, products, total weight, and nutrition
-                    values. The result may be incomplete while processing is active.
+                    including its name, processing status, products, total weight, and nutrition
+                    values. The AI-generated name and result may be incomplete while processing
+                    is active.
                     """
     )
     @ApiResponses({
