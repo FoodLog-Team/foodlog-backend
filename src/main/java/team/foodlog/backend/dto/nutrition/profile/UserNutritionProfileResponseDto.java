@@ -8,8 +8,10 @@ import team.foodlog.backend.model.enums.Sex;
 import team.foodlog.backend.model.enums.WeightGoal;
 
 @Schema(
-        description = "Response containing the user's nutrition profile data. "
-                + "Returned when retrieving or updating a nutrition profile."
+        description = """
+                Response containing the user's nutrition profile data.
+                Returned when retrieving or updating a nutrition profile.
+                """
 )
 public record UserNutritionProfileResponseDto(
 
@@ -63,6 +65,13 @@ public record UserNutritionProfileResponseDto(
                 example = "MAINTAIN_WEIGHT",
                 allowableValues = {"LOSE_WEIGHT", "MAINTAIN_WEIGHT", "GAIN_WEIGHT"}
         )
-        WeightGoal weightGoal
-) {
-}
+        WeightGoal weightGoal,
+
+        @Schema(
+                description = "Whether user nutrition profile is default.",
+                example = "true",
+                allowableValues = {"true", "false"}
+        )
+        boolean isDefault
+
+) {}

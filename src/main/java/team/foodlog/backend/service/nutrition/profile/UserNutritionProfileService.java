@@ -46,7 +46,8 @@ public class UserNutritionProfileService {
                 .setHeight(170)
                 .setWeight(BigDecimal.valueOf(70))
                 .setActivityLevel(ActivityLevel.SEDENTARY)
-                .setWeightGoal(WeightGoal.MAINTAIN_WEIGHT);
+                .setWeightGoal(WeightGoal.MAINTAIN_WEIGHT)
+                .setDefault(true);
 
         userNutritionProfileRepository.saveAndFlush(userNutritionProfile);
 
@@ -68,6 +69,7 @@ public class UserNutritionProfileService {
         UserNutritionProfile userNutritionProfile = getUserNutritionProfile();
 
         userNutritionProfileMapper.update(requestDto, userNutritionProfile);
+        userNutritionProfile.setDefault(false);
 
         nutritionTargetSynchronizator.synchronize(
                 userNutritionProfileMapper.toDto(userNutritionProfile),
