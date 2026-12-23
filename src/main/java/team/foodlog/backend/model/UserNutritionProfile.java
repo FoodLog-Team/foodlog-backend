@@ -57,6 +57,9 @@ public class UserNutritionProfile {
     @Column(name = "weight_goal", nullable = false, length = 32)
     private WeightGoal weightGoal;
 
+    @Column(name = "is_default", nullable = false)
+    private boolean isDefault;
+
     @CreationTimestamp
     @Setter(AccessLevel.NONE)
     @Column(name = "created_at", nullable = false)

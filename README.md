@@ -213,8 +213,9 @@ such as the region ID `Europe/Moscow` or the fixed offset `+03:00`.
 
 `GET /users/me` returns an overview with `email`, `userNutritionProfile`, and
 `nutritionTarget`. The profile contains the user's date of birth, height, weight, sex,
-activity level, and weight goal. The target contains daily calories, carbohydrates,
-protein, and fats, along with the active target mode and calculation metadata.
+activity level, weight goal, and `isDefault` flag. The target contains daily calories,
+carbohydrates, protein, and fats, along with the active target mode and calculation
+metadata.
 
 `PUT /users/me/timezone` accepts the new time zone as a query parameter:
 
@@ -240,6 +241,7 @@ Authorization: Bearer <access-token>
 | `POST` | `/meals` | Create a meal entry and start asynchronous photo recognition. |
 | `GET` | `/meals/{mealEntryId}` | Get a meal entry, name, processing state, items, and nutrition totals. |
 | `GET` | `/meals?date=YYYY-MM-DD` | Get the authenticated user's meal entries, including names, for a date, oldest first. |
+| `GET` | `/meals/{mealEntryId}/photos/{photoId}` | Get photo metadata and its storage URL. |
 | `PUT` | `/meals/{mealEntryId}` | Update a meal name using the `name` query parameter. |
 | `DELETE` | `/meals/{mealEntryId}` | Delete a meal entry and its photos/items. |
 | `POST` | `/meals/{mealEntryId}/products` | Add a product manually and start nutrition lookup. |
@@ -255,9 +257,8 @@ exist for the date, the endpoint returns an empty array.
 Example: `GET /meals?date=2026-12-10`.
 
 After photo recognition, the meal entry receives a concise name based on the foods
-identified by the AI. The `name` field is included in meal-entry responses. For meals
-with no food, no recognizable food, or no usable title from recognition, the name is
-`Not recognized`.
+identified by the AI. The `name` field is included in meal-entry responses. If recognition
+does not provide a usable title, the meal keeps its default name, `Not available`.
 
 Update a meal name with the required, non-blank `name` query parameter:
 
@@ -379,13 +380,16 @@ The profile contains:
 -   Biological sex
 -   Activity level
 -   Weight goal
+-   `isDefault`, indicating whether the profile is still the automatically created default
 
 A profile is created automatically during registration, together with the initial
 recommended nutrition target. Use the access token in the `Authorization` header to
 read or update it. For `PATCH`, only supplied fields are changed; omitted fields retain
 their existing values. Date of birth must represent an adult (18 or older), height must
 be 120–230 cm, and weight must be 30–300 kg. Updating the profile synchronizes the
-recommended target while the target mode is `RECOMMENDED`.
+recommended target while the target mode is `RECOMMENDED`. The response to `GET` and
+`PATCH /nutrition-profile` includes `isDefault`: it is `true` for the automatically
+created profile and becomes `false` after any successful profile update.
 
 Example partial update:
 

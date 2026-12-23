@@ -6,6 +6,7 @@ CREATE TABLE user_nutrition_profiles (
     sex VARCHAR(32) NOT NULL,
     activity_level VARCHAR(32) NOT NULL,
     weight_goal VARCHAR(32) NOT NULL,
+    is_default BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_user_profile_user_id
