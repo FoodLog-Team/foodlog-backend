@@ -13,6 +13,8 @@ public class AsyncConfig {
 
     public static final String USDA_REQUEST_EXECUTOR_BEAN_NAME = "usdaRequestExecutor";
 
+    public static final String C0R_REQUEST_EXECUTOR_BEAN_NAME = "c0rRequestExecutor";
+
     public static final String AI_REQUEST_EXECUTOR_BEAN_NAME = "aiRequestExecutor";
 
     @Bean(name = AI_REQUEST_EXECUTOR_BEAN_NAME)
@@ -39,4 +41,15 @@ public class AsyncConfig {
                 .build();
     }
 
+    @Bean(name = C0R_REQUEST_EXECUTOR_BEAN_NAME)
+    ThreadPoolTaskExecutor c0rRequestExecutor(ThreadPoolTaskExecutorBuilder builder) {
+        return builder
+                .corePoolSize(10)
+                .maxPoolSize(20)
+                .queueCapacity(100)
+                .threadNamePrefix("c0r-request-")
+                .awaitTermination(true)
+                .awaitTerminationPeriod(Duration.ofSeconds(10))
+                .build();
+    }
 }
