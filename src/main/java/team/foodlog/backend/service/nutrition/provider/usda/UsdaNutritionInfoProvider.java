@@ -18,7 +18,6 @@ import team.foodlog.backend.exception.InvalidMealItemNameException;
 import team.foodlog.backend.exception.NoMatchingMealItemException;
 import team.foodlog.backend.exception.NutritionInfoNotFoundException;
 import team.foodlog.backend.mapper.ToNutritionInfoMapper;
-import team.foodlog.backend.properties.UsdaProperties;
 import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
 import team.foodlog.backend.service.nutrition.provider.FoodMatcher;
 import team.foodlog.backend.service.nutrition.provider.FoodValidator;
@@ -31,8 +30,6 @@ import team.foodlog.backend.service.nutrition.provider.NutritionInfoProviderType
 public class UsdaNutritionInfoProvider implements NutritionInfoProvider {
 
     private static final String PATH = "/foods/search";
-
-    private final UsdaProperties usdaProperties;
 
     @Qualifier(ProviderConfig.USDA_REST_CLIENT_BEAN_NAME)
     private final RestClient restClient;
@@ -63,7 +60,6 @@ public class UsdaNutritionInfoProvider implements NutritionInfoProvider {
         UsdaFoodSearchResponse response = restClient.post()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH)
-                        .queryParam("api_key", usdaProperties.apiKey())
                         .build())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(

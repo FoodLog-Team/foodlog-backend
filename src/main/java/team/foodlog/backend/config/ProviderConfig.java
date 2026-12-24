@@ -18,7 +18,10 @@ public class ProviderConfig {
     public RestClient usdaRestClient(
             RestClient.Builder builder
     ) {
-        return builder.baseUrl(usdaProperties.baseUrl()).build();
+        return builder
+                .baseUrl(usdaProperties.baseUrl())
+                .defaultHeader("X-Api-Key", usdaProperties.apiKey())
+                .build();
     }
 
 }
