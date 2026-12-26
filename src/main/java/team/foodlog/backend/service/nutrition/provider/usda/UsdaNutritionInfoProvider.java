@@ -45,14 +45,11 @@ public class UsdaNutritionInfoProvider implements NutritionInfoProvider {
         return NutritionInfoProviderType.USDA;
     }
 
-    @Override
-    public int getOrder() {
-        return 0;
-    }
-
     @Async(AsyncConfig.USDA_REQUEST_EXECUTOR_BEAN_NAME)
     @Override
     public CompletableFuture<NutritionInfo> provide(String name) {
+        log.debug("USDA nutrition info fetching started for: {}", name);
+
         if (name == null || name.isBlank()) {
             throw new InvalidMealItemNameException("Meal item name is blank or null");
         }
@@ -70,6 +67,8 @@ public class UsdaNutritionInfoProvider implements NutritionInfoProvider {
                 .body(UsdaFoodSearchResponse.class);
 
         if (response == null || response.foods() == null || response.foods().isEmpty()) {
+            log.debug("No nutrition info for {} in USDA database", name);
+
             throw new NutritionInfoNotFoundException(
                     "No nutrition info for '" + name + "' in USDA database");
         }

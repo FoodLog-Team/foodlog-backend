@@ -19,10 +19,10 @@ public class FoodMatcher {
 
     public static final int MAIN_INGREDIENT_MINIMUM_SIMILARITY = 80;
 
-    public Optional<Long> findBestMatch(String query, Map<Long, String> candidates) {
+    public <T> Optional<T> findBestMatch(String query, Map<T, String> candidates) {
         String normalizedQuery = normalize(query);
 
-        Optional<Long> exactMatch = candidates.entrySet().stream()
+        Optional<T> exactMatch = candidates.entrySet().stream()
                 .filter(entry -> normalize(entry.getValue()).equals(normalizedQuery))
                 .map(Map.Entry::getKey)
                 .findFirst();

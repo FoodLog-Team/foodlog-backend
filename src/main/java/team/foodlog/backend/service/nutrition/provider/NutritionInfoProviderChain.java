@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import team.foodlog.backend.exception.NoMatchingMealItemException;
 import team.foodlog.backend.exception.NutritionInfoNotFoundException;
 import team.foodlog.backend.service.nutrition.calculator.NutritionInfo;
 
+@Slf4j
 @Component
 public class NutritionInfoProviderChain {
 
@@ -19,6 +21,16 @@ public class NutritionInfoProviderChain {
         this.providers = providers.stream()
                 .sorted(Comparator.comparingInt(NutritionInfoProvider::getOrder))
                 .toList();
+
+        log.debug("First in order provider: {}, order: {}",
+                this.providers.getFirst().getType(),
+                this.providers.getFirst().getOrder()
+        );
+
+        log.debug("Second in order provider: {}, order: {}",
+                this.providers.getLast().getType(),
+                this.providers.getLast().getOrder()
+        );
     }
 
     public CompletableFuture<NutritionInfo> provide(String name) {
