@@ -15,8 +15,9 @@ public record RefreshTokenProperties(
         @NotNull
         Duration expiration,
 
+        @NotNull
         @Positive
-        int maxAmount,
+        Integer maxAmount,
 
         @NotNull
         @Valid
