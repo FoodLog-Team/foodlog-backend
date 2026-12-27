@@ -2,6 +2,7 @@ package team.foodlog.backend.service.nutrition.provider;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -19,12 +20,11 @@ public class FoodMatcher {
 
     public static final int MAIN_INGREDIENT_MINIMUM_SIMILARITY = 80;
 
-    public <T> Optional<T> findBestMatch(String query, Map<T, String> candidates) {
+    public <F extends ProviderFood> Optional<F> findBestMatch(String query, List<F> candidates) {
         String normalizedQuery = normalize(query);
 
-        Optional<T> exactMatch = candidates.entrySet().stream()
-                .filter(entry -> normalize(entry.getValue()).equals(normalizedQuery))
-                .map(Map.Entry::getKey)
+        Optional<F> exactMatch = candidates.stream()
+                .filter(food -> normalize(food.name()).equals(normalizedQuery))
                 .findFirst();
 
         if (exactMatch.isPresent()) {
@@ -32,20 +32,20 @@ public class FoodMatcher {
             return exactMatch;
         }
 
-        return candidates.entrySet().stream()
-                .filter(entry -> hasMatchingMainIngredient(query, entry.getValue()))
-                .map(entry -> {
+        return candidates.stream()
+                .filter(food -> hasMatchingMainIngredient(query, food.name()))
+                .map(food -> {
                     int score = FuzzySearch.weightedRatio(
                             normalizedQuery,
-                            normalize(entry.getValue())
+                            normalize(food.name())
                     );
 
                     log.debug(
-                            "Food similarity: query='{}', candidate='{}', score={}",
-                            normalizedQuery, entry.getValue(), score
+                            "Food similarity: name='{}', candidate='{}', score={}",
+                            normalizedQuery, food.name(), score
                     );
 
-                    return Map.entry(entry.getKey(), score);
+                    return Map.entry(food, score);
                 })
                 .filter(entry -> entry.getValue() >= MINIMUM_SIMILARITY)
                 .max(Comparator.comparingInt(Map.Entry::getValue))

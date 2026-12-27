@@ -4,11 +4,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import team.foodlog.backend.service.nutrition.provider.ProviderFood;
 
 public record C0RFood(
-
-        @NotBlank
-        String id,
 
         @NotBlank
         String name,
@@ -18,4 +16,4 @@ public record C0RFood(
         @JsonProperty("nutrition")
         C0RNutrients nutrients
 
-) {}
+) implements ProviderFood {}

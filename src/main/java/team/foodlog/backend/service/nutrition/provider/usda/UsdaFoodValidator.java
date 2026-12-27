@@ -28,7 +28,7 @@ public class UsdaFoodValidator implements FoodValidator<UsdaFood> {
 
     @Override
     public boolean isValid(UsdaFood food) {
-        if (!validator.validate(food).isEmpty()) {
+        if (food == null || !validator.validate(food).isEmpty()) {
             return false;
         }
 
