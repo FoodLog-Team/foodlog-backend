@@ -6,6 +6,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -64,5 +65,9 @@ public class UserNutritionProfile {
     @Setter(AccessLevel.NONE)
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    @Version
+    @Setter(AccessLevel.NONE)
+    private Long version;
 
 }
