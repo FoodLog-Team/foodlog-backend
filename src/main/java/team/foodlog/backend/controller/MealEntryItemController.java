@@ -81,16 +81,18 @@ public class MealEntryItemController {
                     for the updated name. The existing item ID and weight are retained.
 
                     If the submitted name is equal to the current name (case-insensitive after
-                    trimming), no update or new lookup is performed and the endpoint returns
-                    204 No Content.
+                    trimming), no update or new lookup is performed; the current item state is
+                    returned.
                     """
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "202",
                     description = """
-                            Name update accepted. Nutrition lookup has been queued.
-                            The response contains the item ID, PENDING status, and request time.
+                            The item state is returned. If the name changed, nutrition lookup has
+                            been queued and the response contains the item ID, PENDING status,
+                            and request time. If the name did not change, the current item state
+                            is returned without starting another lookup.
                             """,
                     content = @Content(
                             schema = @Schema(
@@ -98,13 +100,6 @@ public class MealEntryItemController {
                                             MealEntryItemNutritionInfoRequestedResponseDto.class
                             )
                     )
-            ),
-            @ApiResponse(
-                    responseCode = "204",
-                    description = """
-                            The submitted name matches the current name. Nothing was changed
-                            and no nutrition lookup was started.
-                            """
             ),
             @ApiResponse(
                     responseCode = "400",

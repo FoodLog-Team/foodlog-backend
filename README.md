@@ -14,7 +14,8 @@ a user's profile.
 -   Meal creation with two photos.
 -   AI-powered food recognition and concise meal-name generation through Groq.
 -   Manual meal-name updates.
--   Food nutrition lookup through USDA FoodData Central.
+-   Food nutrition lookup through USDA FoodData Central and C0R.
+-   Cohere-assisted ranking of nutrition search results.
 -   Manual food item addition by name and weight.
 -   Asynchronous meal processing with individual item statuses.
 -   Meal calorie and macronutrient totals.
@@ -35,7 +36,8 @@ a user's profile.
 -   **Flyway** database migrations
 -   **Cloudinary** for photo storage and direct browser uploads
 -   **Groq API** for food recognition
--   **USDA FoodData Central API** for nutritional information
+-   **USDA FoodData Central** and **C0R API** for nutritional information
+-   **Cohere API** for ranking food search results
 -   **MapStruct** for object mapping
 -   **Lombok**
 -   **Maven**
@@ -51,6 +53,8 @@ a user's profile.
 -   Cloudinary cloud name, API key, and API secret
 -   Groq API key
 -   USDA FoodData Central API key
+-   C0R API key
+-   Cohere API key
 
 For local Maven development, the project includes the Maven Wrapper, so
 a separate Maven installation is not required.
@@ -102,6 +106,12 @@ GROQ_TOP_P=0.90
 
 # USDA FoodData Central
 USDA_API_KEY=your-usda-api-key
+
+# C0R food database
+C0R_API_KEY=your-c0r-api-key
+
+# Cohere food search result ranking
+COHERE_API_KEY=your-cohere-api-key
 
 # Cloudinary
 PHOTO_STORAGE_PROVIDER=CLOUDINARY
@@ -458,8 +468,11 @@ metadata:
 3.  After commit, Groq analyzes the two photos together as complementary views of the same
     meal, using `plateSize` and `plateType` as visual references, estimates food names and
     weights without counting portions twice, and generates a concise name for the meal.
-4.  A separate asynchronous step looks up nutrition information from USDA FoodData Central,
-    calculates values based on the estimated weights, and updates the meal entry.
+4.  A separate asynchronous step looks up nutrition information, calculates values based on
+    the estimated weights, and updates the meal entry. USDA FoodData Central is searched first;
+    C0R is tried if USDA returns no valid matching food. Cohere reranks each provider's search
+    candidates, with local fuzzy matching used when Cohere returns no sufficiently relevant match
+    or its request fails.
 
 Meal entries expose the following analysis statuses:
 
@@ -475,7 +488,9 @@ Individual meal items expose their own fetching statuses:
 -   `FAILED`
 
 Users can also add food items manually by providing a name and weight.
-Manual items use the same nutrition lookup flow.
+Manual items use the same nutrition lookup flow. Updating an item's name restarts its asynchronous
+nutrition lookup, sets the item back to `PENDING`, and marks its meal entry as `PROCESSING` until
+the lookup completes.
 
 ## Nutrition Calculations
 
@@ -489,8 +504,10 @@ The calculation strategy also considers:
 -   Weight goal
 -   Macronutrient distribution
 
-Nutrition values for meal items are retrieved from USDA FoodData Central
-and scaled according to the item's weight.
+Nutrition values for meal items are retrieved from USDA FoodData Central, with C0R used when USDA
+does not return a valid match, and are scaled according to the item's weight. An HTTP or network
+failure from a nutrition data provider can fail the lookup without trying the next provider; the
+C0R fallback handles missing or unmatched USDA results.
 
 ## Database Migrations
 
@@ -528,17 +545,21 @@ Run the test suite with:
 ./mvnw test
 ```
 
-The project uses Spring Boot Test, JUnit, and Testcontainers with
-PostgreSQL.
+The project uses Spring Boot Test, JUnit, and Testcontainers with PostgreSQL 17. Docker must be
+running before you execute the tests. The current suite includes a Spring application-context
+smoke test.
 
 ## Project Structure
 
 ``` text
+├── .env.example
 ├── Dockerfile
 ├── docker-compose.yaml
+├── mvnw
 ├── pom.xml
 ├── checkstyle.xml
 ├── lombok.config
+├── README.md
 └── src
     ├── main
     │   ├── java
@@ -555,6 +576,10 @@ PostgreSQL.
     │   │       └── service
     │   └── resources
     │       ├── application.yaml
+    │       ├── application-dev.yaml
+    │       ├── application-prod.yaml
     │       └── db/migration
     └── test
+        ├── java/team/foodlog/backend
+        └── resources/application-test.yaml
 ```
