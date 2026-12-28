@@ -7,8 +7,10 @@ public interface NutritionInfoProvider {
 
     NutritionInfoProviderType getType();
 
-    int getOrder();
-
     CompletableFuture<NutritionInfo> provide(String name);
+
+    default int getOrder() {
+        return this.getType().getOrder();
+    }
 
 }

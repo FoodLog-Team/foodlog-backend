@@ -146,6 +146,8 @@ public class MealEntryItemService {
         }
 
         mealEntryService.markProcessing(mealEntryId, userId);
+        mealEntryItem.setName(newName);
+        updateStatus(mealEntryItem, MealItemFetchingStatus.PENDING);
 
         eventPublisher.publish(
                 newName, mealEntryItem.getGrams(),
@@ -153,7 +155,9 @@ public class MealEntryItemService {
         );
 
         return new MealEntryItemNutritionInfoRequestedResponseDto(
-                mealEntryItemId, MealItemFetchingStatus.PENDING, Instant.now(clock)
+                mealEntryItemId,
+                MealItemFetchingStatus.PENDING,
+                mealEntryItem.getStatusChangedAt()
         );
     }
 
@@ -214,9 +218,9 @@ public class MealEntryItemService {
                 );
     }
 
-    private void updateStatus(MealEntryItem mealEntryItem, MealItemFetchingStatus status) {
-        if (mealEntryItem.getStatus() != status) {
-            mealEntryItem.setStatus(status)
+    private void updateStatus(MealEntryItem item, MealItemFetchingStatus status) {
+        if (item.getStatus() != status || item.getStatusChangedAt() == null) {
+            item.setStatus(status)
                     .setStatusChangedAt(Instant.now(clock));
         }
     }

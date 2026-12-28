@@ -73,3 +73,13 @@ groq:
 usda:
   api-key: ${USDA_API_KEY}
   base-url: https://api.nal.usda.gov/fdc/v1
+
+c0r:
+  api-key: ${C0R_API_KEY}
+  base-url: https://api.c0r.ai/v1
+
+cohere:
+  api-key: ${COHERE_API_KEY}
+
+  rerank:
+    model: rerank-v5.0-fast
